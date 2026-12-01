@@ -23,6 +23,7 @@ description: 정부사업·공공 입찰 제안의 결과(선정·탈락·실격
 
 | 항목 | 값 |
 |---|---|
+| **드라이브 root** | 대화 시작 때 링크를 받음(프로젝트 지침에 적어 두면 생략). 모든 폴더·시트는 이 아래에서만 찾음 — `references/drive-root.md` |
 | 성과 시트 | `05_성과문서` (드라이브 root). 탭: 건별 결과 · 평가 의견 · 수정 로그 · 열 설명 |
 | 공고 수집 시트 | `나라장터_공고수집` — 「공고목록」(사업금액·대표 Go/No-go), 「낙찰결과」(개찰·낙찰) |
 | 평가 의견 원문 | `04_회고` 폴더 |
@@ -31,10 +32,10 @@ description: 정부사업·공공 입찰 제안의 결과(선정·탈락·실격
 
 ## 처음 한 번 — 성과 시트 만들기
 
-드라이브에서 `05_성과문서`를 찾습니다(`title = '05_성과문서'`, 스프레드시트). **없으면** 묻습니다 ⏸:
+먼저 드라이브 root를 확인합니다(`references/drive-root.md` — 링크가 없으면 한 번 묻기). root 바로 아래에서 `05_성과문서` 스프레드시트를 찾습니다(`parentId = '<root ID>'`). **없으면** 묻습니다 ⏸:
 > "성과 기록 시트가 아직 없습니다. 지난 결과 4건(2025년)과 평가 의견 9줄·수정 기록 8줄이 들어 있는 양식으로 `05_성과문서`를 만들까요?"
 
-"그래"면 `assets/performance_sheet_template.xlsx`를 Drive `create_file`로 올립니다(contentMimeType `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, 구글 시트로 변환되게 disableConversionToGoogleType은 넣지 않음, title `05_성과문서`, 위치는 사용자가 말한 폴더 — 모르면 root). 링크를 알려 주고 "금액 열이 있어 서하늘·대표만 볼 수 있게 공유 설정을 확인해 주세요"라고 덧붙입니다.
+"그래"면 `assets/performance_sheet_template.xlsx`를 Drive `create_file`로 올립니다(contentMimeType `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, 구글 시트로 변환되게 disableConversionToGoogleType은 넣지 않음, title `05_성과문서`, 위치는 root(`parentId`에 root ID)). 링크를 알려 주고 "금액 열이 있어 서하늘·대표만 볼 수 있게 공유 설정을 확인해 주세요"라고 덧붙입니다.
 
 ## 1. 결과 기록 — "R26BK… 결과 나왔어" / "탈락했어"
 
