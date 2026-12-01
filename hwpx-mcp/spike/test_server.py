@@ -14,6 +14,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parents[1]
+VENV_PY = ROOT / (".venv/Scripts/python.exe" if sys.platform == "win32" else ".venv/bin/python")
 sys.path.insert(0, str(ROOT))
 from spike.make_sample import BLOCKS  # noqa: E402
 
@@ -29,7 +30,8 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 async def main() -> None:
     work = Path(tempfile.mkdtemp(prefix="proposal-hwpx-"))
     params = StdioServerParameters(
-        command=str(ROOT / ".venv/bin/python"),
+        # 로컬은 hwpx-mcp/.venv, CI처럼 가상환경이 없으면 지금 실행 중인 파이썬으로 서버를 띄운다
+        command=str(VENV_PY if VENV_PY.exists() else Path(sys.executable)),
         args=["-m", "proposal_hwpx.server"],
         env={"PROPOSAL_HWPX_ROOT": str(work)},
         cwd=str(ROOT),
