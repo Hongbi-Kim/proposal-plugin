@@ -1,0 +1,15 @@
+# 묶은 .skill 은 Releases 에 첨부한다
+/dist/
+
+# 파이썬
+__pycache__/
+*.pyc
+.venv/
+hwpx-mcp/out/
+
+# 비밀·개인 파일
+.env*
+*.backup.json
+
+# OS
+.DS_Store

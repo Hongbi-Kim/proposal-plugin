@@ -1,0 +1,4 @@
+python-hwpx==7.0.3
+lxml>=5.3
+mcp==1.30.0
+pywin32==311; sys_platform == "win32"
