@@ -71,5 +71,5 @@ Skill은 **Claude Desktop 화면에서 사람이 올려야** 합니다(코드로
 - Skill 안 파일 이름은 **영문만**(한글 이름은 `.skill` 안에서 깨짐 — package_skills.py가 막음). SKILL.md description에 `: `(콜론+공백) 금지.
 - 한글 문서 도구 시험: `cd hwpx-mcp && .venv/bin/python spike/test_server.py`(32항목) · `.venv/bin/python spike/test_live_fake.py`(11항목)
 - 설치 스크립트 시험은 임시 HOME으로: `HOME=$(mktemp -d) python3 tools/install_hwpx_mcp.py --folder /tmp/x` (실제 Desktop 설정을 건드리지 않음)
-- 바꾼 뒤 `CHANGELOG.md`에 적고 버전 태그 + Release.
+- 바꾼 뒤 `CHANGELOG.md`에 `## vX.Y.Z — 날짜` 항목을 적고 커밋·푸시 → `git tag vX.Y.Z && git push origin vX.Y.Z`. Release와 `.skill` 첨부는 GitHub Actions(`release.yml`)가 자동으로 함. **push는 사용자 확인 후에만.**
 - 올리지 않는 것: `.venv/`, `dist/`, `hwpx-mcp/out/`, `.env*`, 사용자 자료·시트 주소·인증키.

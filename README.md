@@ -83,12 +83,13 @@ tools/make_feedback_template.py   성과 시트 양식(xlsx) 다시 만들기 �
 tools/install_hwpx_mcp.py   한글 문서 도구 설치·업데이트·삭제(--check · --folder · --uninstall)
 CLAUDE.md                   Claude Code가 설치 요청을 받았을 때 따르는 순서
 dist/                       묶은 .skill(커밋하지 않음 → Releases에 첨부)
+.github/workflows/release.yml   v* 태그를 올리면 Release 자동 생성·.skill 첨부
 ```
 
 **고친 뒤 배포**
 1. `python3 tools/package_skills.py` — frontmatter·파일 이름(영문만)을 검사하고 `dist/`에 묶습니다.
 2. 한글 문서 도구를 고쳤으면 시험: `cd hwpx-mcp && .venv/bin/python spike/test_server.py`(MCP 연결 32항목) · `.venv/bin/python spike/test_live_fake.py`(Windows 실시간 방식, 가짜 한글 11항목)
 3. `CHANGELOG.md`에 바뀐 점을 적고 버전을 올립니다.
-4. GitHub **Releases**에서 새 버전 태그를 만들고 `dist/*.skill`을 첨부합니다.
+4. 커밋·푸시한 뒤 버전 태그를 올립니다: `git tag v0.4.0 && git push origin v0.4.0` → GitHub Actions(`.github/workflows/release.yml`)가 Skill을 다시 묶어 **Release를 자동으로 만들고 `.skill` 3개를 첨부**합니다(설명은 CHANGELOG의 같은 버전 부분). Actions 탭에서 진행 상황을 볼 수 있습니다.
 
 **보안**: 인증키·시트 주소·개인 경로·`자료/` 원본은 이 레포에 올리지 않습니다. 나라장터 API 키는 공고 수집 Apps Script(스크립트 속성)에만 있고, 이 도구들은 시트만 읽습니다.
