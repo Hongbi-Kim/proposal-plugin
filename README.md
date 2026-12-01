@@ -15,16 +15,36 @@
 
 ## 설치
 
-### Skill (3개, 각 1회)
-1. 이 레포의 **[Releases](../../releases)** 에서 최신 `.skill` 파일 3개를 내려받습니다.
+### 1. 한글 문서 도구 — Claude Desktop의 Code 탭에서 채팅으로 (PC마다 1회)
+
+제안서 초안 작성에 필요한 PC용 프로그램입니다. **명령어를 직접 칠 필요 없이** Claude에게 부탁하면 됩니다.
+
+1. Claude Desktop을 열고 위쪽의 **Code** 탭으로 갑니다.
+2. 아래쪽 환경을 **"이 컴퓨터"** 로 고릅니다. (클라우드 환경에서는 내 컴퓨터에 설치할 수 없습니다)
+3. 작업 폴더를 물으면 아무 폴더(예: 문서)나 고릅니다.
+4. 채팅창에 그대로 붙여 넣습니다:
+
+   > **https://github.com/Hongbi-Kim/proposal-plugin 의 한글 문서 도구를 이 컴퓨터에 설치해 줘. 레포의 CLAUDE.md 순서대로 해 줘.**
+
+5. Claude가 진행하면서 몇 가지를 묻습니다.
+   - 명령 실행 허락 → **허용**
+   - 초안을 저장할 폴더 → 구글 드라이브 데스크톱 앱이 있으면 **드라이브 안 `제안초안` 폴더**를 추천합니다(만든 한글 파일이 드라이브에 자동으로 올라감)
+   - 파이썬이 없거나 오래됐으면 공식 설치 도구(uv) 설치 허락
+6. "설치됐습니다"가 나오면 **Claude Desktop을 완전히 종료했다가 다시 켭니다**(Mac ⌘Q · Windows 트레이 아이콘 → 종료).
+7. 확인: 일반 채팅에서 "한글 문서 도구로 시험.hwpx 빈 제안서 만들어 줘" → 저장 폴더에 파일이 생기면 끝.
+
+**업데이트**는 같은 곳에서 "proposal-plugin 한글 문서 도구 업데이트해 줘", **삭제**는 "한글 문서 도구 지워 줘"라고 하면 됩니다(초안 파일은 지우지 않음).
+
+> 하는 일: 레포 받기 → 파이썬 가상환경·버전 고정 패키지 설치 → 초안 폴더 만들기 → Claude Desktop 설정을 **백업한 뒤** `proposal-hwpx` 항목만 추가(다른 설정은 그대로) → 도구가 뜨는지 확인. 실제 작업은 `tools/install_hwpx_mcp.py`가 하고, Claude는 레포의 `CLAUDE.md` 순서를 따릅니다. Mac·Windows 공통.
+
+### 2. Skill 3개 — Claude Desktop 설정 화면에서 (각 1회)
+
+1. 이 레포의 **[Releases](../../releases)** 에서 최신 `.skill` 파일 3개를 내려받습니다. (Code 탭에서 "Skill 파일 3개 내려받아 줘"라고 해도 됩니다)
 2. Claude Desktop → **설정 → 기능 → Skills → Skill 업로드** → 파일 선택.
 3. Claude 설정에서 **Google Drive** 커넥터를 켭니다. 성과 환류는 **구글 시트 편집**도 필요합니다.
 4. 자료 요청·초안 작성은 RFP를 내려받으므로 **코드 실행**을 켜고, 관리자에게 `www.g2b.go.kr` 접속 허용을 확인합니다(막혀 있으면 "파일을 첨부해 주세요"로 바뀜).
 
 업데이트는 Releases의 새 `.skill`을 같은 방법으로 다시 올리면 됩니다.
-
-### 한글 문서 도구 (제안서 초안 작성에 필요, PC마다 1회)
-[hwpx-mcp/README.md](hwpx-mcp/README.md)의 「설치」를 따릅니다. 지금은 개발자가 설치합니다(파이썬 가상환경 + Claude Desktop 설정 파일 등록). 한 번 클릭 설치 파일(`.mcpb`)은 다음 단계입니다.
 
 ## 쓰는 법 (말하는 예)
 
@@ -53,6 +73,8 @@ hwpx-mcp/                   한글 문서 도구(파이썬 MCP 서버) + spike/ 
 docs/                       도구별 담당자 안내
 tools/package_skills.py     skills/ → dist/<이름>.skill (검사 포함)
 tools/make_feedback_template.py   성과 시트 양식(xlsx) 다시 만들기 — openpyxl 필요
+tools/install_hwpx_mcp.py   한글 문서 도구 설치·업데이트·삭제(--check · --folder · --uninstall)
+CLAUDE.md                   Claude Code가 설치 요청을 받았을 때 따르는 순서
 dist/                       묶은 .skill(커밋하지 않음 → Releases에 첨부)
 ```
 

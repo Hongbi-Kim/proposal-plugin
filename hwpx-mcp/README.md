@@ -20,20 +20,20 @@ Claude Desktop에 연결해 **채팅으로 제안서 HWPX를 만들고·읽고·
 - B는 열린 문서만 조작하고 **파일을 열거나 저장하지 않음**(저장은 사람이).
 - 네트워크 접속 없음. 엔진은 `python-hwpx`(Apache-2.0) 코어만 사용, 버전 고정(`requirements.lock.txt`). 원래 MCP 서버 `python-hwpx-automation`은 쓰지 않음 — 검토 결과: 엔진 코어에는 네트워크 접속·외부 프로그램 실행·동적 코드 실행·추적 코드가 없음, lxml 5 이상 강제(XML 외부 엔티티 대비), 원래 MCP 서버는 URL 다운로드·외부 프로그램 실행 기능이 있어 제외(2026-11-30).
 
-## 설치 (개발자용 임시 절차 — 담당자용 안내서는 5단계에서)
+## 설치
+
+**사용자**: Claude Desktop의 **Code 탭(환경: 이 컴퓨터)** 에서 "https://github.com/Hongbi-Kim/proposal-plugin 의 한글 문서 도구를 이 컴퓨터에 설치해 줘"라고 요청합니다 — 자세한 순서는 레포 첫 화면 README 「설치」.
+
+**직접 설치**(개발자): 레포 루트에서
 ```bash
-python -m venv .venv
-.venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip install -r requirements.txt
+python3 tools/install_hwpx_mcp.py --check                    # 점검만(파이썬 버전·Desktop 설정·드라이브 폴더 후보)
+python3 tools/install_hwpx_mcp.py --folder "<초안 저장 폴더>"  # 설치·업데이트(다시 실행하면 업데이트)
+python3 tools/install_hwpx_mcp.py --uninstall                # Desktop 설정에서 등록만 지움
 ```
-Claude Desktop 설정(`claude_desktop_config.json`)의 `mcpServers`에 추가:
-```json
-"proposal-hwpx": {
-  "command": "<이 폴더>/.venv/bin/python",
-  "args": ["-m", "proposal_hwpx.server"],
-  "env": { "PYTHONPATH": "<이 폴더>", "PROPOSAL_HWPX_ROOT": "<초안 저장 폴더>" }
-}
-```
-Windows는 `command`를 `<이 폴더>\\.venv\\Scripts\\python.exe`로. Desktop을 완전히 종료 후 다시 켜면 도구가 잡힙니다.
+- 파이썬 3.10 이상 필요. 없으면 `uv run --python 3.12 tools/install_hwpx_mcp.py --folder …`
+- 하는 일: `.venv` 만들고 `requirements.txt` 설치(Windows는 pywin32 포함) → 폴더 만들기 → `claude_desktop_config.json`을 백업한 뒤 `mcpServers.proposal-hwpx`만 추가·교체 → 도구 로딩 확인
+- 등록되는 값: `command` = `.venv`의 파이썬, `args` = `-m proposal_hwpx.server`, `env` = `PYTHONPATH`(이 폴더) · `PROPOSAL_HWPX_ROOT`(초안 폴더)
+- 끝나면 Claude Desktop을 완전히 종료 후 다시 켜기
 
 ## 시험
 ```bash

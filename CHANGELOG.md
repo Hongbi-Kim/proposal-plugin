@@ -1,5 +1,13 @@
 # 변경 기록
 
+## v0.2.0 — 2026-12-01
+
+**한글 문서 도구를 Claude Desktop Code 탭에서 채팅으로 설치**
+- `tools/install_hwpx_mcp.py` — Mac·Windows 공통 설치·업데이트·삭제. `--check`(점검, 비밀값 미표시) · `--folder`(설치·업데이트) · `--uninstall`. Desktop 설정은 항상 백업하고 `proposal-hwpx` 항목만 바꿈. 파이썬 3.10 미만이면 uv로 실행하도록 안내
+- `CLAUDE.md` — Code 탭(환경: 이 컴퓨터)에서 "설치해 줘"라고 하면 Claude가 따르는 순서(레포 받기 → 점검 → 폴더 선택 → 설치 → 재시작 안내), Skill 파일 내려받기 도움
+- README·docs·hwpx-mcp/README의 설치 안내를 Code 탭 방식으로 변경
+- 시험: Mac에서 설치·업데이트, 임시 HOME으로 새 PC·다른 MCP 설정 보존·삭제. Windows는 미시험
+
 ## v0.1.0 — 2026-12-01 (첫 공개)
 
 proposal-ax 레포에서 사용자 도구만 옮겨 새로 시작했습니다.
