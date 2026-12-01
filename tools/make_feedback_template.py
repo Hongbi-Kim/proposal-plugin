@@ -24,7 +24,7 @@ RESULT_COLS = [
     ("결정자", "decided_by", "자동"), ("결정일", "decided_at", "자동"), ("Fit 점수", "fit_score", "추천"), ("CHECK 항목", "hard_check_items", "추천"),
     ("사업금액", "budget_krw", "공고 수집(추정가격+부가세)"), ("투찰금액", "bid_krw", "낙찰결과"), ("투찰 비율", "bid_ratio", "자동"),
     ("낙찰금액", "award_krw", "낙찰결과"), ("낙찰 비율", "award_ratio", "자동"),
-    ("결과", "outcome", "카드(낙찰결과 초안 확인)"), ("순위", "rank", "낙찰결과"), ("참가 업체 수", "bidders", "낙찰결과"),
+    ("결과", "outcome", "Claude 채팅(낙찰결과 초안을 서하늘이 확인)"), ("순위", "rank", "낙찰결과"), ("참가 업체 수", "bidders", "낙찰결과"),
     ("기술 점수", "tech_score", "Skill(결과통보)"), ("적격 기준", "pass_score", "Skill(결과통보)"),
     ("탈락 사유 태그", "reason_tags", "Skill 초안·서하늘 확인"), ("평가 의견 원문", "eval_doc_link", "서하늘(04_회고)"),
     ("차별화 포인트", "differentiators", "③ 초안 작성"), ("커리큘럼", "curriculum_id", "③ 초안 작성"), ("강사", "instructors", "③ 초안 작성"),

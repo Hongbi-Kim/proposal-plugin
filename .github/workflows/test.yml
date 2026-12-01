@@ -1,0 +1,49 @@
+# 푸시·PR마다 시험을 자동으로 돌린다.
+#   1) Skill 묶기 검사(frontmatter·영문 파일 이름) + 공통 파일(shared/) 사본이 원본과 같은지
+#   2) 한글 문서 도구 MCP 시험(test_server.py) · Windows 실시간 방식 가짜 한글 시험(test_live_fake.py)
+#   3) 요청 기록 xlsx 만들기 스크립트가 예시 입력으로 동작하는지
+name: Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 공통 파일 사본 확인
+        run: python tools/package_skills.py --check-shared
+
+      - name: Skill 묶기 검사
+        run: python tools/package_skills.py
+
+      - name: 한글 문서 도구 설치
+        working-directory: hwpx-mcp
+        run: pip install -r requirements.txt
+
+      - name: MCP 시험
+        working-directory: hwpx-mcp
+        run: python spike/test_server.py
+
+      - name: Windows 실시간 방식(가짜 한글) 시험
+        working-directory: hwpx-mcp
+        run: python spike/test_live_fake.py
+
+      - name: 요청 기록 xlsx 만들기
+        run: |
+          pip install openpyxl
+          cat > /tmp/rl.json <<'JSON'
+          {"notice": {"no": "R00TEST", "title": "시험 공고", "deadline": "2026-11-02 10:00", "sources": "시험"},
+           "items": [{"name": "사업자등록증", "kind": "입찰 제출", "how": "드라이브 재사용", "level": "T3"},
+                     {"name": "신용평가등급 확인서", "kind": "정량평가 증빙", "how": "요청", "level": "T1", "status": "요청함"}],
+           "requests": [{"at": "2026-10-20 14:05", "owner": "시험", "type": "첫 요청", "items": "2", "via": "구글챗 자동", "result": "보냄"}]}
+          JSON
+          python skills/material-request/scripts/request_log.py /tmp/rl.json /tmp/rl.xlsx

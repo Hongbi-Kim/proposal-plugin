@@ -8,6 +8,9 @@
 - description에 ": "(콜론+공백)가 없는지 — YAML이 깨져 Claude가 Skill을 못 읽는다
 - 파일 이름이 모두 영문·숫자·기호인지 — 한글 이름은 묶음 안에서 깨질 수 있다
 빠지는 것: __pycache__, .DS_Store, README.md, evals/
+
+공통 파일: shared/ 의 파일이 원본입니다. 묶기 전에 SHARED 표대로 각 Skill의 references/ 에 복사합니다
+(Skill 폴더의 사본을 직접 고치지 말고 shared/ 를 고치세요). --check-shared 는 복사 없이 사본이 원본과 같은지만 봅니다(CI용).
 """
 
 import re
@@ -20,6 +23,27 @@ SKILLS = ROOT / "skills"
 DIST = ROOT / "dist"
 SKIP_DIRS = {"__pycache__", "evals"}
 SKIP_FILES = {".DS_Store", "README.md"}
+SHARED_DIR = ROOT / "shared"
+# 공통 파일 → 넣을 Skill
+SHARED = {
+    "drive-root.md": ["material-request", "proposal-draft", "performance-feedback"],
+    "google-chat.md": ["material-request", "proposal-draft"],
+}
+
+
+def sync_shared(check_only: bool = False) -> list[str]:
+    """shared/ 원본을 각 Skill references/ 로 복사. check_only면 다른 사본 목록만 돌려준다."""
+    diffs = []
+    for name, targets in SHARED.items():
+        src = (SHARED_DIR / name).read_bytes()
+        for skill in targets:
+            dst = SKILLS / skill / "references" / name
+            if not dst.exists() or dst.read_bytes() != src:
+                diffs.append(f"{skill}/references/{name}")
+                if not check_only:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    dst.write_bytes(src)
+    return diffs
 
 
 def check(skill: Path) -> list[str]:
@@ -62,7 +86,15 @@ def pack(skill: Path) -> Path:
 
 
 def main() -> None:
-    names = sys.argv[1:] or sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").is_file())
+    if "--check-shared" in sys.argv:
+        diffs = sync_shared(check_only=True)
+        for d in diffs:
+            print(f"✗ shared/ 원본과 다름: skills/{d} — python3 tools/package_skills.py 로 다시 복사하세요")
+        print("✓ 공통 파일 사본이 원본과 같습니다" if not diffs else "")
+        sys.exit(1 if diffs else 0)
+    for d in sync_shared():
+        print(f"↻ 공통 파일 복사: skills/{d}")
+    names = [a for a in sys.argv[1:] if not a.startswith("--")] or sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").is_file())
     failed = False
     for name in names:
         skill = SKILLS / name

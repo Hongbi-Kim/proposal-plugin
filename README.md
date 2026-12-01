@@ -4,7 +4,7 @@
 
 | 도구 | 하는 일 | 형태 | 안내 |
 |---|---|---|---|
-| **자료 요청·취합** `material-request` | 공고번호 → RFP·공고문을 읽고 필요한 자료를 원문 근거와 함께 뽑아 담당자별 요청 문안·요청 기록을 만들고, 올라왔는지 확인 | Claude Skill | [docs/자료요청.md](docs/자료요청.md) |
+| **자료 요청·취합** `material-request` | 공고번호 → RFP·공고문을 읽고 요구사항 표·마감 역산 일정·외부 강사 필요 여부와 필요한 자료를 원문 근거와 함께 뽑아 담당자를 찾고, 확인 후 구글챗으로 요청하고, 공고 폴더의 요청 기록 시트로 취합 상황까지 관리 | Claude Skill | [docs/자료요청.md](docs/자료요청.md) |
 | **제안서 초안 작성** `proposal-draft` | 목차(한글 파일)+옵션 → Lv1 방향 → 본문 → 확인 포인트 → 업로드 → 대표 보고까지 한 단계씩 확인받으며 HWPX 초안을 씀 | Claude Skill | [docs/제안서작성.md](docs/제안서작성.md) |
 | **한글 문서 도구** `hwpx-mcp` | 한글 파일(HWPX)을 만들고·읽고·고치고 표·메모를 넣음. Windows에서는 열린 한글 창에 바로 씀 | PC용 MCP 서버 | [hwpx-mcp/README.md](hwpx-mcp/README.md) |
 | **성과 환류** `performance-feedback` | 결과·평가 의견·수정 내용을 태그로 `05_성과문서` 시트에 쌓고, 다음 제안에서 같은 유형의 과거 탈락 사유와 할 일을 찾아 줌 | Claude Skill | [docs/성과환류.md](docs/성과환류.md) |
@@ -41,7 +41,7 @@
 
 1. 이 레포의 **[Releases](../../releases)** 에서 최신 `.skill` 파일 3개를 내려받습니다. (Code 탭에서 "Skill 파일 3개 내려받아 줘"라고 해도 됩니다)
 2. Claude Desktop → **설정 → 기능 → Skills → Skill 업로드** → 파일 선택.
-3. Claude 설정에서 **Google Drive** 커넥터를 켭니다. 성과 환류는 **구글 시트 편집**도 필요합니다.
+3. Claude 설정에서 **Google Drive** 커넥터를 켭니다. 자료 요청(요청 기록 시트)과 성과 환류는 **구글 시트 편집**도 필요합니다. 자료 요청을 구글챗으로 바로 보내려면 팀의 **구글챗 보내기 도구(MCP)** 도 연결합니다(없으면 복사용 문안).
 4. 자료 요청·초안 작성은 RFP를 내려받으므로 **코드 실행**을 켜고, 관리자에게 `www.g2b.go.kr` 접속 허용을 확인합니다(막혀 있으면 "파일을 첨부해 주세요"로 바뀜).
 
 업데이트는 Releases의 새 `.skill`을 같은 방법으로 다시 올리면 됩니다.
@@ -63,10 +63,13 @@
 
 모든 도구는 **보내기·업로드·시트 기록 전에 멈추고 확인**을 받습니다.
 
+**시험하기**: 도구별 안내 문서에 ① **실행하면서 확인할 것**(단계별 체크리스트 — 어디서 멈춰야 하는지, 드라이브·시트·스페이스에 무엇이 생겨야 하는지)과 ② **평가 항목**(함정 자료 — 숫자가 안 맞거나 발급일이 없는 자료 등)이 있습니다 — [자료 요청 MR-01~28](docs/자료요청.md) · [초안 작성 PD-01~24](docs/제안서작성.md) · [성과 환류 PF-01~17](docs/성과환류.md) · [한글 문서 도구 HW-01~07](hwpx-mcp/README.md).
+
 ## 공통 규칙
 
 - **원본은 구글 드라이브 권한 폴더에만.** 폴더 구조: `02_자료/T1·T2·T3_*` · `03_공고별/{공고번호}/공고원문·취합_T1·T2·T3·초안·최종본` · `04_회고` · `05_성과문서`
-- **AI가 읽는 범위**: T1(신용·매출·인증) 원본은 읽지 않고 담당자가 적은 값만 · T2(이력서)는 해당 공고 투입 후보만, 연락처·주소 제외 · 투자계약 자료는 읽지 않음
+- **보안 등급**: T1 제한 · T2 개인정보 · T3 사내 · T4 공개(팀 `01_자료정리문서` 기준). 받은 자료는 T1 → `취합_T1`, T2 → `취합_T2`, T3·T4 → `취합_T3`
+- **AI가 읽는 범위**: T1(신용·매출·인감) 원본은 읽지 않고 담당자가 적은 값만 · T2(이력서)는 해당 공고 투입 후보만, 연락처·주소 제외 · 투자계약 자료는 읽지 않음
 - **출처 없는 수치는 쓰지 않음**: 근거가 없으면 `[미확보]`, 아직 못 받은 자료는 `[건너뜀]`+이유, 사람 몫은 `【사람 작성】`
 - **금액은 T1**: 시트와 Claude 채팅에만, 구글챗 스페이스에는 쓰지 않음
 
@@ -76,6 +79,7 @@
 
 ```
 skills/<이름>/              Skill 원본(SKILL.md · references · scripts · assets)
+shared/                     여러 Skill이 같이 쓰는 안내(drive-root.md · google-chat.md) — 원본
 hwpx-mcp/                   한글 문서 도구(파이썬 MCP 서버) + spike/ 시험
 docs/                       도구별 담당자 안내
 tools/package_skills.py     skills/ → dist/<이름>.skill (검사 포함)
@@ -84,10 +88,11 @@ tools/install_hwpx_mcp.py   한글 문서 도구 설치·업데이트·삭제(--
 CLAUDE.md                   Claude Code가 설치 요청을 받았을 때 따르는 순서
 dist/                       묶은 .skill(커밋하지 않음 → Releases에 첨부)
 .github/workflows/release.yml   v* 태그를 올리면 Release 자동 생성·.skill 첨부
+.github/workflows/test.yml      푸시마다 시험 자동 실행(묶기 검사·공통 파일·MCP 32항목·가짜 한글 11항목·요청 기록 xlsx)
 ```
 
 **고친 뒤 배포**
-1. `python3 tools/package_skills.py` — frontmatter·파일 이름(영문만)을 검사하고 `dist/`에 묶습니다.
+1. `python3 tools/package_skills.py` — `shared/`의 공통 파일을 각 Skill에 복사하고, frontmatter·파일 이름(영문만)을 검사해 `dist/`에 묶습니다. **공통 파일은 `shared/`에서만 고칩니다**(Skill 폴더의 사본은 묶을 때 덮어씀).
 2. 한글 문서 도구를 고쳤으면 시험: `cd hwpx-mcp && .venv/bin/python spike/test_server.py`(MCP 연결 32항목) · `.venv/bin/python spike/test_live_fake.py`(Windows 실시간 방식, 가짜 한글 11항목)
 3. `CHANGELOG.md`에 바뀐 점을 적고 버전을 올립니다.
 4. 커밋·푸시한 뒤 버전 태그를 올립니다: `git tag v0.4.0 && git push origin v0.4.0` → GitHub Actions(`.github/workflows/release.yml`)가 Skill을 다시 묶어 **Release를 자동으로 만들고 `.skill` 3개를 첨부**합니다(설명은 CHANGELOG의 같은 버전 부분). Actions 탭에서 진행 상황을 볼 수 있습니다.

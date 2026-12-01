@@ -68,6 +68,8 @@ Skill은 **Claude Desktop 화면에서 사람이 올려야** 합니다(코드로
 ## 개발자용
 
 - Skill 원본: `skills/<이름>/` · 묶기: `python3 tools/package_skills.py` → `dist/` (커밋하지 않음, Releases에 첨부)
+- 공통 안내 `shared/*.md`가 원본 — 묶을 때 각 Skill `references/`로 복사됨. Skill 폴더의 사본을 직접 고치지 않음
+- 푸시하면 GitHub Actions `test.yml`이 시험을 돌림(Actions 탭에서 확인)
 - Skill 안 파일 이름은 **영문만**(한글 이름은 `.skill` 안에서 깨짐 — package_skills.py가 막음). SKILL.md description에 `: `(콜론+공백) 금지.
 - 한글 문서 도구 시험: `cd hwpx-mcp && .venv/bin/python spike/test_server.py`(32항목) · `.venv/bin/python spike/test_live_fake.py`(11항목)
 - 설치 스크립트 시험은 임시 HOME으로: `HOME=$(mktemp -d) python3 tools/install_hwpx_mcp.py --folder /tmp/x` (실제 Desktop 설정을 건드리지 않음)
