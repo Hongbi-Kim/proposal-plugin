@@ -9,7 +9,7 @@
 | **한글 문서 도구** `hwpx-mcp` | 한글 파일(HWPX)을 만들고·읽고·고치고 표·메모를 넣음. Windows에서는 열린 한글 창에 바로 씀 | PC용 MCP 서버 | [hwpx-mcp/README.md](hwpx-mcp/README.md) |
 | **성과 환류** `performance-feedback` | 결과·평가 의견·수정 내용을 태그로 `05_성과문서` 시트에 쌓고, 다음 제안에서 같은 유형의 과거 탈락 사유와 할 일을 찾아 줌 | Claude Skill | [docs/성과환류.md](docs/성과환류.md) |
 
-공고 수집(나라장터 → 구글 시트 Apps Script)은 시트에 붙여 넣는 방식이라 **proposal-ax 레포의 `bid-collector/`** 에 있습니다. 위 도구들은 그 시트(「공고목록」「첨부파일」「낙찰결과」)를 읽습니다.
+공고 수집(나라장터 → 구글 시트 Apps Script)은 시트에 붙여 넣는 방식이라 **[proposal-ax](https://github.com/Hongbi-Kim/proposal-ax) 레포의 [`bid-collector/`](https://github.com/Hongbi-Kim/proposal-ax/tree/master/bid-collector)** 에 있습니다(붙여 넣을 코드: [`dist/Code.gs`](https://github.com/Hongbi-Kim/proposal-ax/blob/master/bid-collector/dist/Code.gs)). 위 도구들은 그 시트(「공고목록」「첨부파일」「낙찰결과」)를 읽습니다.
 
 ---
 
