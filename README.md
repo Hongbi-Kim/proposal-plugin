@@ -39,12 +39,12 @@
 
 ### 2. Skill 3개 — Claude Desktop 설정 화면에서 (각 1회)
 
-1. 이 레포의 **[Releases](../../releases)** 에서 최신 `.skill` 파일 3개를 내려받습니다. (Code 탭에서 "Skill 파일 3개 내려받아 줘"라고 해도 됩니다)
+1. 이 레포의 **[Releases](../../releases)** 에서 최신 **`proposal-plugin-<버전>.zip`** 하나를 내려받습니다. 3개가 한 번에 설치됩니다. (하나씩 올리려면 같은 곳의 `.skill` 파일 3개를 받습니다)
 2. Claude Desktop → **설정 → 기능 → Skills → Skill 업로드** → 파일 선택.
 3. Claude 설정에서 **Google Drive** 커넥터를 켭니다. 자료 요청(요청 기록 시트)과 성과 환류는 **구글 시트 편집**도 필요합니다. 자료 요청·대표 승인 요청을 구글챗으로 바로 보내려면 팀의 **[chat-space MCP](https://github.com/HwangSlater/fde-chat-space)**(공고 채팅방 도구, 설치는 그 레포 README)도 연결합니다(없으면 복사용 문안). 다시 알림은 그 도구의 매일 알림(`run_daily`)이 합니다.
 4. 자료 요청·초안 작성은 RFP를 내려받으므로 **코드 실행**을 켜고, 관리자에게 `www.g2b.go.kr` 접속 허용을 확인합니다(막혀 있으면 "파일을 첨부해 주세요"로 바뀜).
 
-업데이트는 Releases의 새 `.skill`을 같은 방법으로 다시 올리면 됩니다.
+업데이트는 Releases의 새 zip(또는 `.skill`)을 같은 방법으로 다시 올리면 됩니다.
 
 ### 3. 처음 쓸 때 — 드라이브 root 링크 한 번
 
@@ -112,12 +112,12 @@ skills/<이름>/              Skill 원본(SKILL.md · references · scripts · 
 shared/                     여러 Skill이 같이 쓰는 안내(drive-root.md · google-chat.md) — 원본
 hwpx-mcp/                   한글 문서 도구(파이썬 MCP 서버) + spike/ 시험
 docs/                       도구별 담당자 안내
-tools/package_skills.py     skills/ → dist/<이름>.skill (검사 포함)
+tools/package_skills.py     skills/ → dist/<이름>.skill + dist/proposal-plugin-<버전>.zip (검사 포함)
 tools/make_feedback_template.py   성과 시트 양식(xlsx) 다시 만들기 — openpyxl 필요
 tools/install_hwpx_mcp.py   한글 문서 도구 설치·업데이트·삭제(--check · --folder · --uninstall)
 CLAUDE.md                   Claude Code가 설치 요청을 받았을 때 따르는 순서
-dist/                       묶은 .skill(커밋하지 않음 → Releases에 첨부)
-.github/workflows/release.yml   v* 태그를 올리면 Release 자동 생성·.skill 첨부
+dist/                       묶은 .skill·zip(커밋하지 않음 → Releases에 첨부)
+.github/workflows/release.yml   v* 태그를 올리면 Release 자동 생성·.skill·zip 첨부
 .github/workflows/test.yml      푸시마다 시험 자동 실행(묶기 검사·공통 파일·MCP 32항목·가짜 한글 11항목·요청 기록 xlsx)
 ```
 
@@ -125,6 +125,6 @@ dist/                       묶은 .skill(커밋하지 않음 → Releases에 �
 1. `python3 tools/package_skills.py` — `shared/`의 공통 파일을 각 Skill에 복사하고, frontmatter·파일 이름(영문만)을 검사해 `dist/`에 묶습니다. **공통 파일은 `shared/`에서만 고칩니다**(Skill 폴더의 사본은 묶을 때 덮어씀).
 2. 한글 문서 도구를 고쳤으면 시험: `cd hwpx-mcp && .venv/bin/python spike/test_server.py`(MCP 연결 32항목) · `.venv/bin/python spike/test_live_fake.py`(Windows 실시간 방식, 가짜 한글 11항목)
 3. `CHANGELOG.md`에 바뀐 점을 적고 버전을 올립니다.
-4. 커밋·푸시한 뒤 버전 태그를 올립니다: `git tag v0.4.0 && git push origin v0.4.0` → GitHub Actions(`.github/workflows/release.yml`)가 Skill을 다시 묶어 **Release를 자동으로 만들고 `.skill` 3개를 첨부**합니다(설명은 CHANGELOG의 같은 버전 부분). Actions 탭에서 진행 상황을 볼 수 있습니다.
+4. 커밋·푸시한 뒤 버전 태그를 올립니다: `git tag v0.4.0 && git push origin v0.4.0` → GitHub Actions(`.github/workflows/release.yml`)가 Skill을 다시 묶어 **Release를 자동으로 만들고 `.skill` 3개와 묶음 zip을 첨부**합니다(설명은 CHANGELOG의 같은 버전 부분). Actions 탭에서 진행 상황을 볼 수 있습니다.
 
 **보안**: 인증키·시트 주소·개인 경로·`자료/` 원본은 이 레포에 올리지 않습니다. 나라장터 API 키는 공고 수집 Apps Script(스크립트 속성)에만 있고, 이 도구들은 시트만 읽습니다.

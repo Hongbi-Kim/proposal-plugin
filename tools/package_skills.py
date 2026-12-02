@@ -1,7 +1,10 @@
 """skills/ 아래 Skill들을 Claude에 올릴 수 있는 .skill 파일로 묶는다. 외부 라이브러리 없음.
 
-실행: python3 tools/package_skills.py            → dist/<이름>.skill (전부)
-      python3 tools/package_skills.py proposal-draft   (하나만)
+실행: python3 tools/package_skills.py            → dist/<이름>.skill (전부) + dist/proposal-plugin-<버전>.zip (3개 묶음)
+      python3 tools/package_skills.py proposal-draft   (하나만, 묶음은 만들지 않음)
+
+묶음 zip은 Claude 플러그인 구조(.claude-plugin/plugin.json + skills/<이름>/)라서 「Skill 업로드」에 하나만 올리면
+Skill 3개가 함께 설치된다. 버전은 PLUGIN_VERSION 환경 변수(Release에서 태그) → CHANGELOG 맨 위 순으로 정한다.
 
 검사(하나라도 걸리면 묶지 않음)
 - SKILL.md 맨 위 frontmatter에 name·description이 있고, name이 폴더 이름과 같은지
@@ -13,6 +16,8 @@
 (Skill 폴더의 사본을 직접 고치지 말고 shared/ 를 고치세요). --check-shared 는 복사 없이 사본이 원본과 같은지만 봅니다(CI용).
 """
 
+import json
+import os
 import re
 import sys
 import zipfile
@@ -24,6 +29,7 @@ DIST = ROOT / "dist"
 SKIP_DIRS = {"__pycache__", "evals"}
 SKIP_FILES = {".DS_Store", "README.md"}
 SHARED_DIR = ROOT / "shared"
+PLUGIN_NAME = "proposal-plugin"  # 묶음 zip 이름. 찬희님 플러그인(proposal-ax)과 겹치지 않게
 # 공통 파일 → 넣을 Skill
 SHARED = {
     "drive-root.md": ["material-request", "proposal-draft", "performance-feedback"],
@@ -76,6 +82,36 @@ def files(skill: Path):
             yield f
 
 
+def version() -> str:
+    """묶음 이름에 붙일 버전. PLUGIN_VERSION(Release에서 태그 이름) → CHANGELOG 맨 위 ## vX.Y.Z 순."""
+    v = os.environ.get("PLUGIN_VERSION", "").lstrip("v")
+    if not v:
+        m = re.search(r"^## v(\d+\.\d+\.\d+)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+        v = m.group(1) if m else "0.0.0"
+    return v
+
+
+def pack_plugin(skills: list[Path]) -> Path:
+    """Skill 여러 개를 Claude 플러그인 묶음 하나로: .claude-plugin/plugin.json + skills/<이름>/…
+    「Skill 업로드」에 이 zip 하나를 올리면 Skill이 모두 설치된다."""
+    v = version()
+    out = DIST / f"{PLUGIN_NAME}-{v}.zip"
+    meta = {
+        "name": PLUGIN_NAME,
+        "version": v,
+        "description": "러닝메이트랩 제안 업무 플러그인: 자료 요청(material-request) · 초안 작성(proposal-draft) · 성과 환류(performance-feedback). 팀 커밋먼트.",
+        "author": {"name": "팀 커밋먼트"},
+    }
+    for old in DIST.glob(f"{PLUGIN_NAME}-*.zip"):
+        old.unlink()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(".claude-plugin/plugin.json", json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+        for skill in skills:
+            for f in files(skill):
+                z.write(f, f"skills/{skill.name}/{f.relative_to(skill).as_posix()}")
+    return out
+
+
 def pack(skill: Path) -> Path:
     DIST.mkdir(exist_ok=True)
     out = DIST / f"{skill.name}.skill"
@@ -94,7 +130,8 @@ def main() -> None:
         sys.exit(1 if diffs else 0)
     for d in sync_shared():
         print(f"↻ 공통 파일 복사: skills/{d}")
-    names = [a for a in sys.argv[1:] if not a.startswith("--")] or sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").is_file())
+    picked = [a for a in sys.argv[1:] if not a.startswith("--")]
+    names = picked or sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").is_file())
     failed = False
     for name in names:
         skill = SKILLS / name
@@ -107,6 +144,9 @@ def main() -> None:
             continue
         out = pack(skill)
         print(f"✓ {name} → {out.relative_to(ROOT)} ({out.stat().st_size // 1024}KB, {sum(1 for _ in files(skill))}개 파일)")
+    if not failed and not picked:
+        out = pack_plugin([SKILLS / n for n in names])
+        print(f"✓ 묶음 {', '.join(names)} → {out.relative_to(ROOT)} ({out.stat().st_size // 1024}KB)")
     sys.exit(1 if failed else 0)
 
 

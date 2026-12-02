@@ -59,9 +59,9 @@
 ## Skill 3개 설치를 요청받으면
 
 Skill은 **Claude Desktop 화면에서 사람이 올려야** 합니다(코드로 설치할 수 없음). 도와줄 수 있는 것:
-1. 최신 Release의 `.skill`을 내려받기 폴더에 받아 줍니다:
+1. 최신 Release의 묶음 zip `proposal-plugin-<버전>.zip`을 내려받기 폴더에 받아 줍니다(Release 페이지에서 이름 확인). 하나씩 원하면 `.skill`:
    `https://github.com/Hongbi-Kim/proposal-plugin/releases/latest/download/<이름>.skill` — 이름: `material-request`, `proposal-draft`, `performance-feedback`
-2. 안내: "Claude Desktop → 설정 → 기능 → Skills → Skill 업로드에서 내려받기 폴더의 파일 3개를 하나씩 올려 주세요."
+2. 안내: "Claude Desktop → 설정 → 기능 → Skills → Skill 업로드에서 내려받기 폴더의 zip 파일 하나를 올려 주세요. 3개가 함께 설치됩니다."
 
 ---
 

@@ -1,6 +1,7 @@
 # 버전 태그(v*)를 올리면 Skill 3개를 묶어 GitHub Release를 자동으로 만든다.
 #   git tag v0.3.0 && git push origin v0.3.0
-# 설명은 CHANGELOG.md의 같은 버전 부분을 그대로 쓴다. 같은 태그의 Release가 이미 있으면 .skill 파일만 바꿔 올린다.
+# 설명은 CHANGELOG.md의 같은 버전 부분을 그대로 쓴다. 같은 태그의 Release가 이미 있으면 첨부 파일만 바꿔 올린다.
+# 첨부: .skill 3개(하나씩 올릴 때) + proposal-plugin-<버전>.zip(3개를 한 번에 올릴 때)
 name: Release
 
 on:
@@ -20,7 +21,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Skill 묶기(검사 포함)
+      - name: Skill 묶기(검사 포함) — .skill 3개 + 묶음 zip
+        env:
+          PLUGIN_VERSION: ${{ github.ref_name }}
         run: python tools/package_skills.py
 
       - name: CHANGELOG에서 이 버전 설명 뽑기
@@ -41,7 +44,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/*.skill --clobber
+            gh release upload "$GITHUB_REF_NAME" dist/*.skill dist/*.zip --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/*.skill --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+            gh release create "$GITHUB_REF_NAME" dist/*.skill dist/*.zip --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
           fi
