@@ -1,5 +1,21 @@
 # 변경 기록
 
+## v0.5.0 — 2026-12-02
+
+**팀 chat-space MCP(공고 채팅방 도구) 연결** — [chat-space MCP](https://github.com/HwangSlater/fde-chat-space)
+- 공통 `shared/google-chat.md`를 실제 도구로 다시 씀: `find_bid_space` · `invite_member` · `prepare_upload_folder` · `post_message` · `read_thread` · `update_request` · `find_attachments` · `run_daily`, 스레드 이름(`자료:{ID}` · `승인` · `일정`), 멘션 `{@이메일}`, **답장 번호** 응답, 등급별 보안 검사(T1·T2 글에 링크·금액·파일 이름 금지), 응답 처리(`sent`·`blocked`·`not_members`·`no_folder`·`failed`+`paste`·`duplicate`)
+- 자료 요청: 채팅방 찾기 → 초대 → 자료마다 올릴 곳(`취합_T#/{자료 ID}`) → 요청 글(`request`·`request_key`) → 취합 때 답장 번호·채팅방 첨부 읽기·`update_request`. **다시 알림은 도구의 `run_daily`가 하므로 스킬은 보내지 않음**
+- 초안 작성: 대표 승인 요청을 승인 스레드로(1 승인 / 2 반려), 그 글의 답만 `read_thread(message=…)`로 읽음. 값 충돌 확인은 그 자료의 스레드로
+- 성과 환류: 대표 No-go를 승인 스레드의 답장(`choice`)에서 읽음
+
+**05_성과문서 열 이름을 영어 key만으로** — 팀 템플릿 C-1과 같게(`notice_id` · `outcome` · `reason_tags` …). 한글 뜻은 「열 설명」 탭(탭 · 열(key) · 뜻 · 채우는 곳)
+
+**팀 01_자료정리문서 초안에 맞춤**
+- 「회사 현황」 실제 열(`key · 뜻 · value · status · 근거 자료 ID · 메모`)로 확정값 읽기·제안. 미확인 T1 값(신용등급 등)은 쓰지 않음
+- 초안 작성이 「실적 Master」 탭을 먼저 읽되, 단위 이상·중복 행은 그대로 믿지 않음
+- 자료 요청: `is_latest` 빈칸 = 최신본 미정 → 확인 요청, `BOND`·`FORM` 같은 임시 ID 허용
+- 평가 항목 MR-31~35
+
 ## v0.4.2 — 2026-12-02
 
 **실제 실행(연습 공고 A-01) 후 보완**

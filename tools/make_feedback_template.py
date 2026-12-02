@@ -4,7 +4,7 @@
 결과: skills/performance-feedback/assets/performance_sheet_template.xlsx (파일 이름은 영문 — .skill 묶음 안에서 한글 이름이 깨질 수 있음)
       (구글 드라이브에 올리면 구글 시트로 바뀜. Skill이 처음 쓸 때 사용자 확인 후 올린다)
 
-열 이름 규칙: "한글이름(key)" — Skill은 괄호 안 key로 열을 찾는다. 기준: doc/성과환류_템플릿.md C-1·C-5·C-6.
+열 이름 규칙: 영어 key만(팀 템플릿 C-1과 같음). 한글 뜻은 「열 설명」 탭. Skill은 key로 열을 찾는다. 기준: doc/성과환류_템플릿.md C-1·C-5·C-6.
 초기 데이터: 자료/04_결과자료(결과통보 4·평가의견 3) · 자료/05_작성참고(사업이해 AI초안 → 수정본).
 """
 
@@ -67,7 +67,7 @@ FILL = PatternFill("solid", fgColor="E8EAED")
 
 
 def sheet(ws, cols, rows):
-    ws.append([f"{k}({key})" for k, key, *_ in cols])
+    ws.append([key for _, key, *_ in cols])
     for c in ws[1]:
         c.font, c.fill = HEAD, FILL
         c.alignment = Alignment(wrap_text=True, vertical="top")
@@ -88,14 +88,17 @@ def main() -> None:
     sheet(wb.create_sheet("수정 로그"), EDIT_COLS, [["R-2025-03", s, b, a, m, "서하늘", "Y"] for s, b, a, m in EDITS])
     # 열 설명 탭 — 데이터 탭 옆에 두지 않는다(행을 추가할 때 섞이지 않게)
     guide = wb.create_sheet("열 설명")
-    guide.append(["탭", "열", "채우는 곳"])
+    guide.append(["탭", "열(key)", "뜻", "채우는 곳"])
     for c in guide[1]:
         c.font, c.fill = HEAD, FILL
     for k, key, src in RESULT_COLS:
-        guide.append(["건별 결과", f"{k}({key})", src])
-    guide.append(["평가 의견", "1줄 = 평가 의견 한 줄", "Skill 초안 → 서하늘 확인(확인=Y)"])
-    guide.append(["수정 로그", "1줄 = 초안→수정본 변경 1건", "Skill 초안 → 서하늘 확인(확인=Y)"])
-    guide.column_dimensions["B"].width, guide.column_dimensions["C"].width = 28, 30
+        guide.append(["건별 결과", key, k, src])
+    for k, key in EVAL_COLS:
+        guide.append(["평가 의견", key, k, "Skill 초안 → 서하늘 확인(confirmed=Y). 1줄 = 평가 의견 한 줄"])
+    for k, key in EDIT_COLS:
+        guide.append(["수정 로그", key, k, "Skill 초안 → 서하늘 확인(confirmed=Y). 1줄 = 초안→수정본 변경 1건"])
+    for col, w in zip("ABCD", (11, 20, 16, 40)):
+        guide.column_dimensions[col].width = w
     OUT.parent.mkdir(parents=True, exist_ok=True)
     wb.save(OUT)
     print(OUT, "— 건별 결과", len(RESULTS), "· 평가 의견", len(EVALS), "· 수정 로그", len(EDITS))
