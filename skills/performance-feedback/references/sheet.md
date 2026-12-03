@@ -8,14 +8,14 @@
 |---|---|
 | result_id | `R-{결과 통보 연도}-{그해 일련번호 2자리}`. 시트의 같은 연도 마지막 번호 + 1 |
 | notice_id · title · agency | 공고 수집 시트 「공고목록」의 공고번호·공고명·공고기관(수요기관이 다르면 수요기관) |
-| client_type · project_type · scope_tags · audience | `references/tags.md` 분류 키로 **초안** → 서하늘 확인 |
+| client_type · project_type · scope_tags · audience | `references/tags.md` 분류 키로 **초안** → 사용자 확인 |
 | budget_band | budget_krw로 자동: 5천만 미만 / 5천만~1억 / 1억~3억 / 3억~7억 / 7억 이상 |
 | decision · nogo_reason · nogo_note · decided_by · decided_at | 「공고목록」의 대표 Go/No-go·판단일. No-go면 사유 코드(N1~N7)를 대표에게 받은 그대로 |
 | fit_score · hard_check_items | 추천 테이블이 있으면 복사, 없으면 빈칸 |
 | budget_krw | 「공고목록」 **사업금액** 열(= 추정가격 + 부가세). 배정예산을 쓰지 않음 |
 | bid_krw · award_krw · rank · bidders | 공고 수집 시트 「낙찰결과」의 우리 투찰금액 · 낙찰금액 · 우리 개찰순위 · 참가업체수 |
 | bid_ratio · award_ratio | bid_krw ÷ budget_krw, award_krw ÷ budget_krw. 소수 둘째 자리. 값이 없으면 빈칸 |
-| outcome | 선정 / 탈락 / 실격 / 미제출 / 대기. 「낙찰결과」의 결과(초안)을 **서하늘이 확인한 뒤** 기록 |
+| outcome | 선정 / 탈락 / 실격 / 미제출 / 대기. 「낙찰결과」의 결과(초안)을 **사용자가 확인한 뒤** 기록 |
 | tech_score · pass_score | 결과 통보·평가 의견서에 적힌 점수만(예: "71.5점 / 적격 85점"). API에는 없음. 없으면 빈칸 |
 | reason_tags | 탭 2에서 확정된 태그를 모아 `R1, R2, R4`처럼 |
 | eval_doc_link | `04_회고`에 올라온 평가 의견서 링크 |

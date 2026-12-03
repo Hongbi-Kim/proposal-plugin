@@ -18,17 +18,17 @@ OUT = Path(__file__).resolve().parents[1] / "skills" / "performance-feedback" / 
 # (한글, key, 채우는 곳)
 RESULT_COLS = [
     ("결과ID", "result_id", "자동"), ("공고번호", "notice_id", "공고 수집"), ("공고명", "title", "공고 수집"), ("발주기관", "agency", "공고 수집"),
-    ("고객 유형", "client_type", "Skill 초안·서하늘 확인"), ("프로젝트 유형", "project_type", "Skill 초안·서하늘 확인"),
-    ("스코프", "scope_tags", "Skill 초안·서하늘 확인"), ("교육 대상", "audience", "Skill 초안·서하늘 확인"), ("예산 구간", "budget_band", "자동(사업금액)"),
+    ("고객 유형", "client_type", "Skill 초안·사용자 확인"), ("프로젝트 유형", "project_type", "Skill 초안·사용자 확인"),
+    ("스코프", "scope_tags", "Skill 초안·사용자 확인"), ("교육 대상", "audience", "Skill 초안·사용자 확인"), ("예산 구간", "budget_band", "자동(사업금액)"),
     ("참여 결정", "decision", "대표"), ("No-go 사유", "nogo_reason", "대표"), ("No-go 메모", "nogo_note", "대표"),
     ("결정자", "decided_by", "자동"), ("결정일", "decided_at", "자동"), ("Fit 점수", "fit_score", "추천"), ("CHECK 항목", "hard_check_items", "추천"),
     ("사업금액", "budget_krw", "공고 수집(추정가격+부가세)"), ("투찰금액", "bid_krw", "낙찰결과"), ("투찰 비율", "bid_ratio", "자동"),
     ("낙찰금액", "award_krw", "낙찰결과"), ("낙찰 비율", "award_ratio", "자동"),
-    ("결과", "outcome", "Claude 채팅(낙찰결과 초안을 서하늘이 확인)"), ("순위", "rank", "낙찰결과"), ("참가 업체 수", "bidders", "낙찰결과"),
+    ("결과", "outcome", "Claude 채팅(낙찰결과 초안을 사용자가 확인)"), ("순위", "rank", "낙찰결과"), ("참가 업체 수", "bidders", "낙찰결과"),
     ("기술 점수", "tech_score", "Skill(결과통보)"), ("적격 기준", "pass_score", "Skill(결과통보)"),
-    ("탈락 사유 태그", "reason_tags", "Skill 초안·서하늘 확인"), ("평가 의견 원문", "eval_doc_link", "서하늘(04_회고)"),
+    ("탈락 사유 태그", "reason_tags", "Skill 초안·사용자 확인"), ("평가 의견 원문", "eval_doc_link", "사용자(04_회고)"),
     ("차별화 포인트", "differentiators", "③ 초안 작성"), ("커리큘럼", "curriculum_id", "③ 초안 작성"), ("강사", "instructors", "③ 초안 작성"),
-    ("소회(선택)", "author_note", "서하늘(선택)"), ("다음 제안에 반영", "next_action", "서하늘(필수)"),
+    ("소회(선택)", "author_note", "사용자(선택)"), ("다음 제안에 반영", "next_action", "사용자(필수)"),
     ("스페이스", "space_link", "자동"), ("최종본", "final_doc_link", "③ 초안 작성"), ("입력일", "entered_at", "자동"),
 ]
 EVAL_COLS = [("결과ID", "result_id"), ("평가 항목", "eval_item"), ("의견 원문", "comment"), ("태그", "reason_tag"), ("확인", "confirmed")]
@@ -94,9 +94,9 @@ def main() -> None:
     for k, key, src in RESULT_COLS:
         guide.append(["건별 결과", key, k, src])
     for k, key in EVAL_COLS:
-        guide.append(["평가 의견", key, k, "Skill 초안 → 서하늘 확인(confirmed=Y). 1줄 = 평가 의견 한 줄"])
+        guide.append(["평가 의견", key, k, "Skill 초안 → 사용자 확인(confirmed=Y). 1줄 = 평가 의견 한 줄"])
     for k, key in EDIT_COLS:
-        guide.append(["수정 로그", key, k, "Skill 초안 → 서하늘 확인(confirmed=Y). 1줄 = 초안→수정본 변경 1건"])
+        guide.append(["수정 로그", key, k, "Skill 초안 → 사용자 확인(confirmed=Y). 1줄 = 초안→수정본 변경 1건"])
     for col, w in zip("ABCD", (11, 20, 16, 40)):
         guide.column_dimensions[col].width = w
     OUT.parent.mkdir(parents=True, exist_ok=True)
