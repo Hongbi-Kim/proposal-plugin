@@ -2,6 +2,8 @@
 
 러닝메이트랩 사업운영팀이 **Claude Desktop 채팅**에서 쓰는 제안 업무 도구입니다. 코딩 없이 채팅으로 말하면 됩니다.
 
+> **관련 repository — [proposal-ax](https://github.com/Hongbi-Kim/proposal-ax)**: 이 도구들을 만든 과제(FORWARD FELLOWSHIP 1기 · 사업운영 AX)의 본 repository입니다. 현직자 인터뷰로 문제를 어떻게 다시 정의했는지(문제 정의), 설계 원칙·아키텍처, 담당 산출물 현황과 공고 수집 Apps Script(`bid-collector/`)가 있습니다. 이 repository(proposal-plugin)는 그중 **Claude에 설치해 쓰는 Skill 3개와 한글 문서 도구(MCP)** 만 따로 떼어 낸 것입니다.
+
 | 도구 | 하는 일 | 형태 | 안내 |
 |---|---|---|---|
 | **자료 요청·취합** `material-request` | 공고번호 → RFP·공고문을 읽고 요구사항 표·마감 역산 일정·외부 강사 필요 여부와 필요한 자료를 원문 근거와 함께 뽑아 담당자를 찾고, 확인 후 구글챗으로 요청하고, 공고 폴더의 요청 기록 시트로 취합 상황까지 관리 | Claude Skill | [docs/자료요청.md](docs/자료요청.md) |
@@ -9,7 +11,7 @@
 | **한글 문서 도구** `hwpx-mcp` | 한글 파일(HWPX)을 만들고·읽고·고치고 표·메모를 넣음. Windows에서는 열린 한글 창에 바로 씀 | PC용 MCP 서버 | [hwpx-mcp/README.md](hwpx-mcp/README.md) |
 | **성과 환류** `performance-feedback` | 결과·평가 의견·수정 내용을 태그로 `05_성과문서` 시트에 쌓고, 다음 제안에서 같은 유형의 과거 탈락 사유와 할 일을 찾아 줌 | Claude Skill | [docs/성과환류.md](docs/성과환류.md) |
 
-공고 수집(나라장터 → 구글 시트 Apps Script)은 시트에 붙여 넣는 방식이라 **[proposal-ax](https://github.com/Hongbi-Kim/proposal-ax) 레포의 [`bid-collector/`](https://github.com/Hongbi-Kim/proposal-ax/tree/master/bid-collector)** 에 있습니다(붙여 넣을 코드: [`dist/Code.gs`](https://github.com/Hongbi-Kim/proposal-ax/blob/master/bid-collector/dist/Code.gs)). 위 도구들은 그 시트(「공고목록」「첨부파일」「낙찰결과」)를 읽습니다.
+공고 수집(나라장터 → 구글 시트 Apps Script)은 시트에 붙여 넣는 방식이라 **[proposal-ax](https://github.com/Hongbi-Kim/proposal-ax) repository의 [`bid-collector/`](https://github.com/Hongbi-Kim/proposal-ax/tree/master/bid-collector)** 에 있습니다(붙여 넣을 코드: [`dist/Code.gs`](https://github.com/Hongbi-Kim/proposal-ax/blob/master/bid-collector/dist/Code.gs)). 위 도구들은 그 시트(「공고목록」「첨부파일」「낙찰결과」)를 읽습니다.
 
 ---
 
@@ -24,7 +26,7 @@
 3. 작업 폴더를 물으면 아무 폴더(예: 문서)나 고릅니다.
 4. 채팅창에 그대로 붙여 넣습니다:
 
-   > **https://github.com/Hongbi-Kim/proposal-plugin 의 한글 문서 도구를 이 컴퓨터에 설치해 줘. 레포의 CLAUDE.md 순서대로 해 줘.**
+   > **https://github.com/Hongbi-Kim/proposal-plugin 의 한글 문서 도구를 이 컴퓨터에 설치해 줘. repository의 CLAUDE.md 순서대로 해 줘.**
 
 5. Claude가 진행하면서 몇 가지를 묻습니다.
    - 명령 실행 허락 → **허용**
@@ -35,13 +37,13 @@
 
 **업데이트**는 같은 곳에서 "proposal-plugin 한글 문서 도구 업데이트해 줘", **삭제**는 "한글 문서 도구 지워 줘"라고 하면 됩니다(초안 파일은 지우지 않음).
 
-> 하는 일: 레포 받기 → 파이썬 가상환경·버전 고정 패키지 설치 → 초안 폴더 만들기 → Claude Desktop 설정을 **백업한 뒤** `proposal-hwpx` 항목만 추가(다른 설정은 그대로) → 도구가 뜨는지 확인. 실제 작업은 `tools/install_hwpx_mcp.py`가 하고, Claude는 레포의 `CLAUDE.md` 순서를 따릅니다. Mac·Windows 공통.
+> 하는 일: repository 받기 → 파이썬 가상환경·버전 고정 패키지 설치 → 초안 폴더 만들기 → Claude Desktop 설정을 **백업한 뒤** `proposal-hwpx` 항목만 추가(다른 설정은 그대로) → 도구가 뜨는지 확인. 실제 작업은 `tools/install_hwpx_mcp.py`가 하고, Claude는 repository의 `CLAUDE.md` 순서를 따릅니다. Mac·Windows 공통.
 
 ### 2. Skill 3개 — Claude Desktop 설정 화면에서 (각 1회)
 
-1. 이 레포의 **[Releases](../../releases)** 에서 최신 **`proposal-plugin-<버전>.zip`** 하나를 내려받습니다. 3개가 한 번에 설치됩니다. (하나씩 올리려면 같은 곳의 `.skill` 파일 3개를 받습니다)
+1. 이 repository의 **[Releases](../../releases)** 에서 최신 **`proposal-plugin-<버전>.zip`** 하나를 내려받습니다. 3개가 한 번에 설치됩니다. (하나씩 올리려면 같은 곳의 `.skill` 파일 3개를 받습니다)
 2. Claude Desktop → **설정 → 기능 → Skills → Skill 업로드** → 파일 선택.
-3. Claude 설정에서 **Google Drive** 커넥터를 켭니다. 자료 요청(요청 기록 시트)과 성과 환류는 **구글 시트 편집**도 필요합니다. 자료 요청·대표 승인 요청을 구글챗으로 바로 보내려면 팀의 **[chat-space MCP](https://github.com/HwangSlater/fde-chat-space)**(공고 채팅방 도구, 설치는 그 레포 README)도 연결합니다(없으면 복사용 문안). 다시 알림은 그 도구의 매일 알림(`run_daily`)이 합니다.
+3. Claude 설정에서 **Google Drive** 커넥터를 켭니다. 자료 요청(요청 기록 시트)과 성과 환류는 **구글 시트 편집**도 필요합니다. 자료 요청·대표 승인 요청을 구글챗으로 바로 보내려면 팀의 **[chat-space MCP](https://github.com/HwangSlater/fde-chat-space)**(공고 채팅방 도구, 설치는 그 repository README)도 연결합니다(없으면 복사용 문안). 다시 알림은 그 도구의 매일 알림(`run_daily`)이 합니다.
 4. 자료 요청·초안 작성은 RFP를 내려받으므로 **코드 실행**을 켜고, 관리자에게 `www.g2b.go.kr` 접속 허용을 확인합니다(막혀 있으면 "파일을 첨부해 주세요"로 바뀜).
 
 업데이트는 Releases의 새 zip(또는 `.skill`)을 같은 방법으로 다시 올리면 됩니다.
@@ -143,4 +145,4 @@ dist/                       묶은 .skill·zip(커밋하지 않음 → Releases�
 3. `CHANGELOG.md`에 바뀐 점을 적고 버전을 올립니다.
 4. 커밋·푸시한 뒤 버전 태그를 올립니다: `git tag v0.4.0 && git push origin v0.4.0` → GitHub Actions(`.github/workflows/release.yml`)가 Skill을 다시 묶어 **Release를 자동으로 만들고 `.skill` 3개와 묶음 zip을 첨부**합니다(설명은 CHANGELOG의 같은 버전 부분). Actions 탭에서 진행 상황을 볼 수 있습니다.
 
-**보안**: 인증키·시트 주소·개인 경로·`자료/` 원본은 이 레포에 올리지 않습니다. 나라장터 API 키는 공고 수집 Apps Script(스크립트 속성)에만 있고, 이 도구들은 시트만 읽습니다.
+**보안**: 인증키·시트 주소·개인 경로·`자료/` 원본은 이 repository에 올리지 않습니다. 나라장터 API 키는 공고 수집 Apps Script(스크립트 속성)에만 있고, 이 도구들은 시트만 읽습니다.
