@@ -5,6 +5,8 @@ Claude Desktop의 Code 탭(환경: 이 컴퓨터)에서 Claude가 실행하는 �
 
   python3 tools/install_hwpx_mcp.py --check                 환경 점검만(아무것도 바꾸지 않음, 결과는 JSON)
   python3 tools/install_hwpx_mcp.py --folder "<초안 폴더>"   설치·업데이트(같은 명령을 다시 실행하면 업데이트)
+      [--sources "<자료 폴더>"]  숫자 대조(check_numbers)가 원본을 읽을 드라이브 root 동기화 폴더(읽기만 함).
+                                 업데이트할 때 빼면 전에 정한 폴더를 그대로 쓴다
   python3 tools/install_hwpx_mcp.py --uninstall             Claude Desktop 설정에서 등록만 지움
 
 파이썬 3.10 이상이 필요하다. 없으면: uv run --python 3.12 tools/install_hwpx_mcp.py ...
@@ -93,6 +95,7 @@ def check() -> int:
         "claude_config_valid_json": cfg_ok,
         "already_installed": bool(entry),
         "current_folder": (entry or {}).get("env", {}).get("PROPOSAL_HWPX_ROOT"),
+        "current_source_folder": (entry or {}).get("env", {}).get("PROPOSAL_SOURCE_ROOT"),
         "other_mcp_servers": len([k for k in (cfg.get("mcpServers") or {}) if k != NAME]),  # 이름·값은 보이지 않음(비밀값이 있을 수 있음)
         "google_drive_folders": drive_folders(),
         "default_folder": default_folder(),
@@ -106,7 +109,7 @@ def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, check=True, text=True, **kw)
 
 
-def install(folder: str) -> int:
+def install(folder: str, sources: str | None = None) -> int:
     if sys.version_info < (3, 10):
         say(f"✗ 파이썬 {platform.python_version()} — 3.10 이상이 필요합니다. uv 로 실행하세요: uv run --python 3.12 tools/install_hwpx_mcp.py --folder \"{folder}\"")
         return 2
@@ -141,15 +144,25 @@ def install(folder: str) -> int:
         backup = cfg_p.with_name(f"claude_desktop_config.backup-{time.strftime('%Y%m%d-%H%M%S')}.json")
         shutil.copy2(cfg_p, backup)
         say(f"   백업: {backup.name}")
+    env_vars = {"PYTHONPATH": str(MCP_DIR), "PROPOSAL_HWPX_ROOT": str(target)}
+    previous = ((cfg.get("mcpServers") or {}).get(NAME) or {}).get("env", {}).get("PROPOSAL_SOURCE_ROOT")
+    src = sources or previous
+    if src:
+        src_path = Path(src).expanduser()
+        if not src_path.is_dir():
+            say(f"✗ 자료 폴더가 없습니다: {src_path}")
+            return 1
+        env_vars["PROPOSAL_SOURCE_ROOT"] = str(src_path.resolve())
     cfg.setdefault("mcpServers", {})[NAME] = {
         "command": str(venv_python()),
         "args": ["-m", "proposal_hwpx.server"],
-        "env": {"PYTHONPATH": str(MCP_DIR), "PROPOSAL_HWPX_ROOT": str(target)},
+        "env": env_vars,
     }
     tmp = cfg_p.with_suffix(".tmp")
     tmp.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, cfg_p)
     say(f"   '{NAME}' 등록 (다른 설정 {len(cfg['mcpServers']) - 1}개는 그대로)")
+    say(f"   숫자 대조 자료 폴더: {env_vars.get('PROPOSAL_SOURCE_ROOT') or '없음(파일 출처는 판정 불가로 표시됨)'}")
 
     say("4/4 동작 확인")
     env = dict(os.environ, PYTHONPATH=str(MCP_DIR), PROPOSAL_HWPX_ROOT=str(target))
@@ -187,8 +200,9 @@ def main() -> int:
     if "--uninstall" in args:
         return uninstall()
     if "--folder" in args and args.index("--folder") + 1 < len(args):
+        sources = args[args.index("--sources") + 1] if "--sources" in args and args.index("--sources") + 1 < len(args) else None
         try:
-            return install(args[args.index("--folder") + 1])
+            return install(args[args.index("--folder") + 1], sources)
         except subprocess.CalledProcessError as e:
             say(f"✗ 명령 실패: {' '.join(map(str, e.cmd))}")
             return 1

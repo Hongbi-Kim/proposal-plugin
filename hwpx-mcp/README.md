@@ -10,9 +10,27 @@ Claude Desktop에 연결해 **채팅으로 제안서 HWPX를 만들고·읽고·
 | 한글과의 관계 | 저장된 파일을 고침 | **열려 있는 한글 창**을 직접 조작 |
 | 사람이 할 일 | 요청 전에 한글에서 **저장**, Claude가 고친 뒤 **다시 열기** | 없음. 화면에서 바로 보고 Ctrl+Z |
 | 표 넣을 위치 | `[표: …]` 표시 글자 · 저장된 커서 위치 · 문단 번호 | **지금 커서 위치** · `[표: …]` |
-| 도구 | `list_documents` `create_draft` `read_document` `edit_document` `undo_last_edit` `save_version` | `live_status` `live_read` `live_write` `live_insert_table` `live_replace` `live_undo` (Windows에서만 보임) |
+| 도구 | `list_documents` `create_draft` `read_document` `edit_document` `undo_last_edit` `save_version` `check_numbers` `export_file` | `live_status` `live_read` `live_write` `live_insert_table` `live_replace` `live_undo` (Windows에서만 보임) |
 
 공통 규칙: 출처는 **한글 메모**, 출처 없는 수치는 `[미확보]`, 못 받은 자료는 `[건너뜀]`+이유, 사람 몫은 `【사람 작성】`.
+
+### 숫자 대조 `check_numbers` (v0.6.0)
+
+초안의 문단·표 칸에서 숫자를 정규식으로 뽑아 같은 꼴로 바꾸고(억·만·천원·VAT·날짜·%·`약/이상/여`), 메모의 출처 원본과 **코드로** 대조합니다. LLM은 판정하지 않습니다.
+
+| 판정 | 뜻 | 업로드 |
+|---|---|---|
+| 일치 | 같은 꼴로 바꾼 값이 원본(메모에 위치가 있으면 그 문단·행)에 있음 | 통과 |
+| 위치 밖 일치 | 값은 원본에 있지만 메모의 위치에는 없음 | 경고 |
+| 단위·세금 차이 | 원본 값의 ×1.1(부가세) · ×1,000(천원) · ×10,000(만원) — 문장에 부가세 기준을 밝히면 통과 | **차단** |
+| 원본에 없음 | 출처 원본 어디에도 없음(비슷한 값 3개를 함께 보여 줌) | **차단** |
+| 판정 불가 | 파일 못 찾음 · T1 · 스캔본 · 계산값 · 담당자 확인값 | 사람 확인 |
+
+- 원본: `PROPOSAL_SOURCE_ROOT`(드라이브 root PC 동기화 폴더) 안의 한글(hwp·hwpx)·엑셀·PDF·워드·글자 파일을 **읽기만** 합니다. 공고문 위치 `s0:p13`은 Skill의 `read_hwp.py`와 같은 번호(같은 파일을 씀). T1 폴더·투자계약 자료는 열지 않습니다.
+- 시트(회사 현황·실적 Master)는 Claude가 읽은 행을 `sheet_rows`로 가공 없이 넘깁니다. 메모의 key·ID(`employees`, `G01`)로 그 행만 봅니다.
+- 표 머리 `(천원)`·`(만원)`은 열 전체에 곱합니다(원본 엑셀·초안 표 모두).
+- `edit_document`로 숫자가 든 문장을 고치면 결과에 `numbers_touched`가 붙어 다시 검사하게 합니다.
+- 한계: "그 숫자가 문장이 말하는 항목의 값인가"는 아직 보지 않습니다(값은 맞는데 다른 항목의 숫자) — 2차.
 
 ## 보안
 - A는 `PROPOSAL_HWPX_ROOT` 폴더 **하나만** 읽고 씀(파일 이름만 받음, 폴더 밖 거부). 새로 만들 때 덮어쓰지 않음. 수정은 같은 파일 + 직전 백업 1개(`.이름.이전.hwpx`).
@@ -27,17 +45,18 @@ Claude Desktop에 연결해 **채팅으로 제안서 HWPX를 만들고·읽고·
 **직접 설치**(개발자): 레포 루트에서
 ```bash
 python3 tools/install_hwpx_mcp.py --check                    # 점검만(파이썬 버전·Desktop 설정·드라이브 폴더 후보)
-python3 tools/install_hwpx_mcp.py --folder "<초안 저장 폴더>"  # 설치·업데이트(다시 실행하면 업데이트)
+python3 tools/install_hwpx_mcp.py --folder "<초안 저장 폴더>" --sources "<자료 폴더>"  # 설치·업데이트(다시 실행하면 업데이트, --sources는 빼면 전 값 유지)
 python3 tools/install_hwpx_mcp.py --uninstall                # Desktop 설정에서 등록만 지움
 ```
 - 파이썬 3.10 이상 필요. 없으면 `uv run --python 3.12 tools/install_hwpx_mcp.py --folder …`
 - 하는 일: `.venv` 만들고 `requirements.txt` 설치(Windows는 pywin32 포함) → 폴더 만들기 → `claude_desktop_config.json`을 백업한 뒤 `mcpServers.proposal-hwpx`만 추가·교체 → 도구 로딩 확인
-- 등록되는 값: `command` = `.venv`의 파이썬, `args` = `-m proposal_hwpx.server`, `env` = `PYTHONPATH`(이 폴더) · `PROPOSAL_HWPX_ROOT`(초안 폴더)
+- 등록되는 값: `command` = `.venv`의 파이썬, `args` = `-m proposal_hwpx.server`, `env` = `PYTHONPATH`(이 폴더) · `PROPOSAL_HWPX_ROOT`(초안 폴더) · `PROPOSAL_SOURCE_ROOT`(자료 폴더, `--sources`로 지정 — 숫자 대조용, 읽기만)
 - 끝나면 Claude Desktop을 완전히 종료 후 다시 켜기
 
 ## 시험
 ```bash
-.venv/bin/python spike/test_server.py      # A: MCP로 만들기·읽기·고치기·표·되돌리기·경로 거부 (32항목)
+.venv/bin/python spike/test_server.py      # A: MCP로 만들기·읽기·고치기·표·되돌리기·경로 거부·숫자 대조 호출
+.venv/bin/python spike/test_numbers.py     # 숫자 대조: 뽑기·정규화·메모 읽기·판정 5가지·표·경로 탈출 (51항목, 지어낸 원본)
 .venv/bin/python spike/test_live_fake.py   # B: 가짜 한글로 호출 순서만 확인 (11항목)
 ```
 
@@ -76,6 +95,7 @@ B는 Mac에서 개발해 **실제 한글로 돌려 보지 않았습니다.** Win
 
 ## 개선 방향
 
-- **`check_numbers` 도구 추가(예정)** — 문단·표의 숫자를 정규식으로 뽑아 같은 꼴로 바꾸고(억·만원·천원·VAT·날짜), 메모의 출처 원본(PC 동기화 폴더의 한글·PDF·엑셀, 시트 값)과 대조해 일치 / 위치 밖 일치 / 단위·세금 차이 / 원본에 없음 / 판정 불가로 돌려줌. 설계: [docs/제안서작성.md 9-2](../docs/제안서작성.md#9-2-check_numbers--규칙으로-수치-대조하기-설계)
-- **`replace` 뒤 재검사** — 지금은 이미 출처가 달린 문장의 숫자를 `replace`로 바꿔도 출처를 다시 보지 않음. 숫자가 바뀐 문단은 `check_numbers`를 다시 돌리게 함
-- **메모 형식 고정** — `출처: {자료명} — {위치}`, 계산값은 `계산: 595/620`. 코드가 메모만 보고 원본과 위치를 찾을 수 있게 함
+- ✅ **`check_numbers` 1차(v0.6.0)** — 위 「숫자 대조」. 설계: [docs/제안서작성.md 9-2](../docs/제안서작성.md#9-2-check_numbers--규칙으로-수치-대조하기-설계)
+- ✅ **`replace` 뒤 재검사** — 숫자가 든 문장을 고치면 `numbers_touched`로 알리고 Skill이 그 문단을 다시 검사
+- ✅ **메모 형식 고정** — `출처: {자료명} — {위치}`, 계산값은 `계산: {식}` ([writing-rules.md](../skills/proposal-draft/references/writing-rules.md) 「출처 메모 형식」)
+- **2차** — 계산식 다시 계산(`계산: 595/620`), 항목 확인 경고(원본에서 숫자 앞뒤에 문장의 핵심 낱말이 있는지), 만료 인증·인력 연수·'최근 N년' 날짜 계산

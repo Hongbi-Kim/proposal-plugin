@@ -125,7 +125,23 @@ def edit_document(filename: str, revision: str, edits: list[dict[str, Any]]) -> 
         result = editor.edit(path, revision, edits)
     except editor.EditError as exc:
         return {"ok": False, "error": str(exc)}
-    return {"ok": True, "file": path.name, **result}
+    out = {"ok": True, "file": path.name, **result}
+    if _touches_numbers(edits):
+        out["numbers_touched"] = True
+        out["next"] = "숫자가 든 문장을 고쳤습니다. check_numbers를 다시 돌려 차단 0건인지 확인하세요"
+    return out
+
+
+def _touches_numbers(edits: list[dict[str, Any]]) -> bool:
+    for e in edits:
+        texts = [str(e.get("old", "")), str(e.get("new", ""))]
+        block = e.get("block") or {}
+        texts.append(str(block.get("text", "")))
+        for row in e.get("rows") or []:
+            texts += [str(c) for c in row]
+        if e.get("op") == "set_cite" or any(re.search(r"\d", t) for t in texts):
+            return True
+    return False
 
 
 @mcp.tool()
@@ -149,6 +165,43 @@ def save_version(filename: str, new_filename: str) -> dict[str, Any]:
         return {"ok": False, "error": f"이미 있는 파일입니다: {dst.name}"}
     shutil.copy2(src, dst)
     return {"ok": True, "file": dst.name, "from": src.name, "revision": editor.revision(dst)}
+
+
+def _source_root() -> Path | None:
+    raw = os.environ.get("PROPOSAL_SOURCE_ROOT", "").strip()
+    if not raw:
+        return None
+    root = Path(raw).expanduser().resolve()
+    return root if root.is_dir() else None
+
+
+@mcp.tool()
+def check_numbers(
+    filename: str,
+    sheet_rows: dict[str, list[list[Any]]] | None = None,
+    source_map: dict[str, str] | None = None,
+    paragraphs: list[int] | None = None,
+) -> dict[str, Any]:
+    """초안 속 숫자를 출처 원본과 '규칙으로' 대조한다(LLM 판단 없음). 업로드를 묻기 전에 반드시 돌리고, blocked가 0이어야 업로드를 묻는다.
+
+    각 문단의 출처 메모(출처: {자료명} — {위치})로 원본을 찾아, 숫자마다 다섯 가지로 판정한다.
+      일치 · 위치 밖 일치(경고: 메모의 위치를 고칠 것) · 단위·세금 차이(차단) · 원본에 없음(차단) · 판정 불가(사람 확인)
+    파일 원본은 원본 폴더(PROPOSAL_SOURCE_ROOT, 드라이브 PC 동기화 폴더)에서 코드가 직접 읽는다. T1·투자계약 원본은 열지 않는다.
+    sheet_rows: 구글 시트 출처. {"회사 현황": [[…행…], …], "실적 Master": [[…], …]} — 시트 도구로 읽은 값을 '가공 없이 그대로'(머리글 행 포함) 넘긴다.
+    source_map: 자료명 → 원본 폴더 기준 상대 경로(자료 목록의 location이 폴더 경로일 때). 없으면 파일 이름으로 찾는다.
+    paragraphs: 이 문단 번호만 다시 검사(고친 뒤 다시 볼 때). 없으면 전체.
+    돌려주는 items에는 '일치'가 아닌 것만 있다. 문장을 고칠 때는 n(문단 번호)과 edit_document를 쓴다.
+    """
+    from . import numbers
+
+    path = _safe_path(filename, must_exist=True)
+    try:
+        result = numbers.check(path, _source_root(), sheet_rows=sheet_rows, source_map=source_map, only=paragraphs)
+    except Exception as exc:  # 문서를 못 읽는 등
+        return {"ok": False, "error": f"숫자 대조 실패: {str(exc)[:200]}"}
+    if not result["source_folder_set"]:
+        result["note"] = "원본 폴더가 설정되지 않아 파일 출처는 '판정 불가'입니다. 설치 도구를 --sources \"<드라이브 root 동기화 폴더>\"로 다시 실행하세요"
+    return {"ok": True, "file": path.name, **result}
 
 
 _EXPORT_LIMIT = 5 * 1024 * 1024

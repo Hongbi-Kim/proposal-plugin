@@ -69,6 +69,7 @@ async def main() -> None:
             {"op": "replace", "n": skip_n, "old": "[건너뜀] 신용평가등급", "new": "ㅇ 신용평가등급 BB+(2026.10 발급)"},
         ])
         check("edit 5건 적용", e.get("ok") and len(e.get("applied", [])) == 5, str(e))
+        check("숫자를 고치면 check_numbers 다시 돌리라고 알림", e.get("numbers_touched") is True, str(e))
         files = sorted(p.name for p in work.iterdir())
         check("파일이 늘지 않음(백업 1개만 숨김)", files == [".초안_v1.이전.hwpx", "초안_v1.hwpx"], str(files))
 
@@ -145,6 +146,10 @@ async def main() -> None:
         _, bad = await call("edit_document", filename="초안_v1.hwpx", revision=t2["revision"], edits=[{"op": "insert_table", "at": {"marker": "[표: 없음]"}, "rows": [["a"]]}])
         check("없는 표시 글자 거절", bad.get("ok") is False, str(bad))
         _ = i_staff
+
+        check("check_numbers 도구 등록", "check_numbers" in names, str(names))
+        _, cn = await call("check_numbers", filename="초안_v1.hwpx", sheet_rows={"회사 현황": [["key", "value"], ["employees", "42"]]})
+        check("check_numbers: 원본 폴더 없이도 돌고 안내를 줌", cn.get("ok") is True and "note" in cn and cn.get("checked_numbers", 0) > 0, str(cn)[:300])
 
         from hwpx.tools import package_validator as pv
         for f in ["초안_v1.hwpx", "초안_v2.hwpx"]:

@@ -1,6 +1,6 @@
 # 푸시·PR마다 시험을 자동으로 돌린다.
 #   1) Skill 묶기 검사(frontmatter·영문 파일 이름) + 공통 파일(shared/) 사본이 원본과 같은지
-#   2) 한글 문서 도구 MCP 시험(test_server.py) · Windows 실시간 방식 가짜 한글 시험(test_live_fake.py)
+#   2) 한글 문서 도구 MCP 시험(test_server.py) · Windows 실시간 방식 가짜 한글 시험(test_live_fake.py) · 숫자 대조 시험(test_numbers.py)
 #   3) 요청 기록 xlsx 만들기 스크립트가 예시 입력으로 동작하는지
 name: Test
 
@@ -32,6 +32,10 @@ jobs:
       - name: MCP 시험
         working-directory: hwpx-mcp
         run: python spike/test_server.py
+
+      - name: 숫자 대조(check_numbers) 시험
+        working-directory: hwpx-mcp
+        run: python spike/test_numbers.py
 
       - name: Windows 실시간 방식(가짜 한글) 시험
         working-directory: hwpx-mcp

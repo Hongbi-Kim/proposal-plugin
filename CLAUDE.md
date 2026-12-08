@@ -30,9 +30,10 @@
 - `google_drive_folders`에 후보가 있으면 **`<그 폴더>/제안초안`을 추천**합니다 — Claude가 만든 한글 파일이 드라이브에 자동으로 올라갑니다.
 - 없으면 `default_folder`(문서/제안초안)를 제안합니다.
 - 사용자에게 한 번 묻고 답을 받은 뒤 진행합니다.
+- 이어서 **자료 폴더**(숫자 대조가 원본을 읽을 곳)를 한 번 묻습니다. 팀 드라이브 root(`01_자료정리문서`·`02_자료`·`03_공고별`이 있는 폴더)의 PC 동기화 경로를 추천합니다 — `google_drive_folders` 아래에서 `02_자료`가 있는 폴더를 찾아 제안. Claude는 이 폴더를 **읽기만** 하고 T1 폴더는 열지 않습니다. 없다고 하면 빼고 진행합니다(파일 출처는 "판정 불가"로 표시됨). 업데이트일 때는 `current_source_folder`를 그대로 쓰고, 비어 있으면(v0.5.3 이하에서 올리는 경우) 이 질문만 한 번 합니다.
 
 ### 4. 설치 실행
-`python3 tools/install_hwpx_mcp.py --folder "<정한 폴더>"` (또는 uv run …). 하는 일: 가상환경·패키지 설치 → 폴더 만들기 → Claude Desktop 설정 백업 후 `proposal-hwpx` 등록 → 도구 동작 확인.
+`python3 tools/install_hwpx_mcp.py --folder "<정한 폴더>" --sources "<자료 폴더>"` (또는 uv run …, 자료 폴더가 없으면 `--sources` 생략). 하는 일: 가상환경·패키지 설치 → 폴더 만들기 → Claude Desktop 설정 백업 후 `proposal-hwpx` 등록 → 도구 동작 확인.
 
 ### 5. 알려 주기
 - 성공: "설치됐습니다. **Claude Desktop을 완전히 종료했다가 다시 켜 주세요**(Mac: ⌘Q · Windows: 오른쪽 아래 트레이 아이콘 → 종료). 다시 켠 뒤 일반 채팅에서 '한글 문서 도구로 시험.hwpx 빈 제안서 만들어 줘'라고 해 보세요."
@@ -71,7 +72,7 @@ Skill은 **Claude Desktop 화면에서 사람이 올려야** 합니다(코드로
 - 공통 안내 `shared/*.md`가 원본 — 묶을 때 각 Skill `references/`로 복사됨. Skill 폴더의 사본을 직접 고치지 않음
 - 푸시하면 GitHub Actions `test.yml`이 시험을 돌림(Actions 탭에서 확인)
 - Skill 안 파일 이름은 **영문만**(한글 이름은 `.skill` 안에서 깨짐 — package_skills.py가 막음). SKILL.md description에 `: `(콜론+공백) 금지.
-- 한글 문서 도구 시험: `cd hwpx-mcp && .venv/bin/python spike/test_server.py`(32항목) · `.venv/bin/python spike/test_live_fake.py`(11항목)
+- 한글 문서 도구 시험: `cd hwpx-mcp && .venv/bin/python spike/test_server.py` · `.venv/bin/python spike/test_live_fake.py`(11항목) · `.venv/bin/python spike/test_numbers.py`(숫자 대조, 지어낸 원본만 씀)
 - 설치 스크립트 시험은 임시 HOME으로: `HOME=$(mktemp -d) python3 tools/install_hwpx_mcp.py --folder /tmp/x` (실제 Desktop 설정을 건드리지 않음)
 - 바꾼 뒤 `CHANGELOG.md`에 `## vX.Y.Z — 날짜` 항목을 적고 커밋·푸시 → `git tag vX.Y.Z && git push origin vX.Y.Z`. Release와 `.skill` 첨부는 GitHub Actions(`release.yml`)가 자동으로 함. **push는 사용자 확인 후에만.**
 - 올리지 않는 것: `.venv/`, `dist/`, `hwpx-mcp/out/`, `.env*`, 사용자 자료·시트 주소·인증키.
