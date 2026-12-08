@@ -140,7 +140,7 @@ CASES = [
     ("ㅇ 강의 경력 2019. 3. ~ 2025. 12., 공공기관 강의 120회", "이력서_가상강사", "일치", "워드 이력서"),
     ("ㅇ 신용등급 A0, 매출 31억 원", "신용평가등급확인서", "판정 불가", "T1 원본은 열지 않음"),
     ("ㅇ 누적 수강생 5만 명", "없는자료_2025", "판정 불가", "출처 파일을 못 찾음"),
-    ("ㅇ 총 272시간", "제안요청서 계산: 16×8 + 8×16 + 4×4", "판정 불가", "계산값은 2차"),
+    ("ㅇ 총 272시간", "제안요청서 계산: 16×8 + 8×16 + 4×4", "원본에 없음", "계산식의 숫자(16)가 원본에 없으면 차단"),
     ("ㅇ 총 사업비 47,200,000원", f"RFP {p_money}", "일치", "RFP라고 적어도 제안요청서 파일을 찾음"),
     ("ㅇ 가상협회 수강 인원 32명", "가상협회_실적증명서 — 홍길동 확인 2026-12-05", "판정 불가", "담당자 확인값은 차단하지 않음"),
     ("ㅇ 가상협회 수강 인원 33명", "가상협회_실적증명서 — 담당자 확인 전 — 수행실적: 33명", "원본에 없음", "'확인 전'은 그대로 차단"),
@@ -205,6 +205,80 @@ build_draft(
 rt = numbers.check(draft_dir / "table.hwpx", src, sheet_rows=SHEETS)
 bad = [(it["where"], it["number"], it["verdict"]) for it in rt["items"]]
 check("표: (천원) 열 환산 + 캡션 출처로 대조, 35명만 차단", bad == [("표 3행 3열", "35", "원본에 없음")], str(bad))
+
+# ── 3. 2차: 항목 확인 · 날짜·자격 규칙 · 계산식 ─────────────────
+print("\n[2차]")
+check("기간 뽑기: 6년 10개월 → 82개월", [(n.value, n.unit) for n in numbers.extract("강의 경력 6년 10개월")] == [(82, "duration")], str([(n.value, n.unit) for n in numbers.extract("강의 경력 6년 10개월")]))
+check("기간 범위: 2025. 4. ~ 10.", numbers.date_ranges("2025. 4. ~ 10.", __import__("datetime").date(2026, 11, 1)) == [(2025 * 12 + 3, 2025 * 12 + 9)])
+check("기간 합치기(겹침 제거)", numbers.merged_months([(0, 11), (6, 17), (30, 35)]) == 24)
+check("계산식 읽기: 595/620", abs(numbers.calc_expr("출처: 집계 계산: 595/620")[1] - 0.95967) < 1e-4)
+check("계산식 아닌 글자는 거부", numbers.calc_expr("계산: import os") is None)
+
+src2 = work / "drive2"
+(src2 / "02_자료").mkdir(parents=True)
+(src2 / "02_자료" / "회사소개서_가상.txt").write_text(
+    "주요 수치\n누적 수강생 21,000명 2025년 12월\n학습 플랫폼 누적 가입자 58,000명 2025년 11월\n", encoding="utf-8")
+(src2 / "02_자료" / "ISO9001_인증서_가상.txt").write_text("인증 규격: ISO 9001:2015\n유효기간: 2026년 5월 14일까지\n", encoding="utf-8")
+(src2 / "02_자료" / "이력서_가상강사2.txt").write_text(
+    "강의 이력\n2019. 3. ~ 2021. 2. 가상대학교 시간강사\n2022. 1. ~ 현재 가상아카데미 전임강사\n", encoding="utf-8")
+(src2 / "02_자료" / "만족도집계_가상.txt").write_text("수료 595명 / 등록 620명\n", encoding="utf-8")
+
+CASES2 = [
+    ("ㅇ 누적 수강생 21,000명", "회사소개서_가상", "일치", "값과 항목 모두 맞음"),
+    ("ㅇ 누적 수강생 58,000명", "회사소개서_가상", "항목 확인", "가입자 수를 수강생으로 씀 → 경고"),
+    ("ㅇ 누적 교육생 21,000명", "회사소개서_가상", "일치", "비슷한 말(교육생≈수강생)은 통과"),
+    ("ㅇ ISO 9001 인증 보유(2026. 5. 14.까지 유효)", "ISO9001_인증서_가상", "규칙 위반", "문장의 유효기간이 기준일 전"),
+    ("ㅇ ISO 9001 인증 보유", "ISO9001_인증서_가상", "규칙 위반", "원본 유효기간이 기준일 전"),
+    ("ㅇ ISO 9001 인증 만료(2026. 5. 14.), 갱신 예정", "ISO9001_인증서_가상", "일치", "만료를 밝히면 통과"),
+    ("ㅇ 주강사 강의 경력 6년 이상", "이력서_가상강사2", "일치", "이력서 기간 합계 ≥ 6년"),
+    ("ㅇ 주강사 강의 경력 9년", "이력서_가상강사2", "규칙 위반", "이력서 기간 합계 < 9년"),
+    ("ㅇ 최근 3년 이내 완료 실적: 2025. 4. ~ 10. 교육 운영", "", "판정 불가", "최근 3년 안(출처 없음만 판정 불가)"),
+    ("ㅇ 최근 3년 이내 완료 실적: 2021. 3. ~ 2022. 8. 교육 운영", "회사소개서_가상", "규칙 위반", "최근 3년 밖 실적"),
+    ("ㅇ 수료율 96%", "만족도집계_가상 계산: 595/620", "일치", "계산식 다시 계산(595/620=95.97%)"),
+    ("ㅇ 수료율 98%", "만족도집계_가상 계산: 595/620", "규칙 위반", "계산 결과와 문장 숫자가 다름"),
+    ("ㅇ 수료율(재계산) 96%", "만족도집계_가상 계산: 597/620", "원본에 없음", "식의 숫자(597)가 원본에 없음"),
+]
+build_draft(title="2차 시험", blocks=[{"kind": "h1", "text": "Ⅰ. 시험"}] + [
+    ({"kind": "p", "text": t, "cite": c} if c else {"kind": "note", "text": "x"}) for t, c, _, _ in CASES2],
+    out_path=draft_dir / "t2.hwpx")
+# 출처 없는 문장은 note로 만들 수 없으므로 따로 고친다: 최근 N년 규칙은 출처가 있어도 없어도 돈다
+res5 = numbers.check(draft_dir / "t2.hwpx", src2, as_of="2026-11-02")
+by5: dict[str, list[dict]] = {}
+for it in res5["items"]:
+    by5.setdefault(it["text"], []).append(it)
+
+
+def worst5(text: str) -> str:
+    found = [it["verdict"] for it in by5.get(text, [])]
+    for v in ["원본에 없음", "규칙 위반", "단위·세금 차이", "판정 불가", "항목 확인", "위치 밖 일치"]:
+        if v in found:
+            return v
+    return "일치"
+
+
+for text, cite, want, name in CASES2:
+    if not cite:
+        continue
+    found = [it["verdict"] for it in by5.get(text, [])]
+    # 한 문장에 판정이 여럿일 수 있다(예: 날짜가 원본에 없음 + 최근 N년 위반) — 기대한 판정이 나왔는지 본다
+    ok = (not found) if want == "일치" else (want in found and (want != "항목 확인" or not any(v in numbers.BLOCKING for v in found)))
+    check(f"2차 판정: {name}", ok, f"기대 {want} · 결과 {found} · {by5.get(text)}")
+check("기준일이 결과에 나옴", res5["as_of"] == "2026-11-02", str(res5.get("as_of")))
+check("규칙 위반도 차단 건수에 셈", res5["blocked"] >= res5["counts"]["규칙 위반"] > 0, str(res5["counts"]))
+check("항목 확인은 경고(차단 아님)", "항목 확인" not in numbers.BLOCKING)
+
+# 표: '최근 N년'은 캡션에서, 행마다 끝난 때로
+build_draft(
+    title="표 시험 2",
+    blocks=[
+        {"kind": "p", "text": "표 2. 유사 실적(최근 3년 이내 완료)", "cite": "회사소개서_가상"},
+        {"kind": "table", "rows": [["사업명", "기간"], ["가상 교육 A", "2025. 4. ~ 10."], ["가상 교육 B", "2020. 3. ~ 2021. 12."]]},
+    ],
+    out_path=draft_dir / "table2.hwpx",
+)
+rt2 = numbers.check(draft_dir / "table2.hwpx", src2, as_of="2026-11-02")
+viol = [(it["where"], it["verdict"]) for it in rt2["items"] if it["verdict"] == "규칙 위반"]
+check("표: 캡션의 '최근 3년'으로 3행(2021-12 종료)만 위반", viol == [("표 3행", "규칙 위반")], str(viol))
 
 # 속도
 check(f"속도: {res['elapsed_ms']}ms (2초 안)", res["elapsed_ms"] < 2000)

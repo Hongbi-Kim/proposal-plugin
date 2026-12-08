@@ -148,8 +148,9 @@ async def main() -> None:
         _ = i_staff
 
         check("check_numbers 도구 등록", "check_numbers" in names, str(names))
-        _, cn = await call("check_numbers", filename="초안_v1.hwpx", sheet_rows={"회사 현황": [["key", "value"], ["employees", "42"]]})
+        _, cn = await call("check_numbers", filename="초안_v1.hwpx", sheet_rows={"회사 현황": [["key", "value"], ["employees", "42"]]}, as_of="2026-11-02")
         check("check_numbers: 원본 폴더 없이도 돌고 안내를 줌", cn.get("ok") is True and "note" in cn and cn.get("checked_numbers", 0) > 0, str(cn)[:300])
+        check("check_numbers: 기준일을 받음", cn.get("as_of") == "2026-11-02", str(cn.get("as_of")))
 
         from hwpx.tools import package_validator as pv
         for f in ["초안_v1.hwpx", "초안_v2.hwpx"]:

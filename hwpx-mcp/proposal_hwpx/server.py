@@ -181,22 +181,27 @@ def check_numbers(
     sheet_rows: dict[str, list[list[Any]]] | None = None,
     source_map: dict[str, str] | None = None,
     paragraphs: list[int] | None = None,
+    as_of: str | None = None,
 ) -> dict[str, Any]:
     """초안 속 숫자를 출처 원본과 '규칙으로' 대조한다(LLM 판단 없음). 업로드를 묻기 전에 반드시 돌리고, blocked가 0이어야 업로드를 묻는다.
 
-    각 문단의 출처 메모(출처: {자료명} — {위치})로 원본을 찾아, 숫자마다 다섯 가지로 판정한다.
-      일치 · 위치 밖 일치(경고: 메모의 위치를 고칠 것) · 단위·세금 차이(차단) · 원본에 없음(차단) · 판정 불가(사람 확인)
+    각 문단의 출처 메모(출처: {자료명} — {위치})로 원본을 찾아, 숫자마다 판정한다.
+      일치 · 위치 밖 일치(경고: 메모의 위치를 고칠 것) · 항목 확인(경고: 값은 원본에 있지만 다른 항목의 숫자일 수 있음)
+      · 단위·세금 차이(차단) · 원본에 없음(차단) · 규칙 위반(차단: 만료 인증을 유효로 씀 · 이력서 기간보다 긴 경력 · '최근 N년' 밖 실적 · 계산 결과 불일치)
+      · 판정 불가(사람 확인)
+    메모에 '계산: 595/620'이 있으면 코드가 다시 계산해 문장 숫자와 비교하고, 식의 숫자도 원본과 대조한다.
     파일 원본은 원본 폴더(PROPOSAL_SOURCE_ROOT, 드라이브 PC 동기화 폴더)에서 코드가 직접 읽는다. T1·투자계약 원본은 열지 않는다.
     sheet_rows: 구글 시트 출처. {"회사 현황": [[…행…], …], "실적 Master": [[…], …]} — 시트 도구로 읽은 값을 '가공 없이 그대로'(머리글 행 포함) 넘긴다.
     source_map: 자료명 → 원본 폴더 기준 상대 경로(자료 목록의 location이 폴더 경로일 때). 없으면 파일 이름으로 찾는다.
     paragraphs: 이 문단 번호만 다시 검사(고친 뒤 다시 볼 때). 없으면 전체.
+    as_of: 기준일 YYYY-MM-DD — 보통 입찰 마감일(공고문). 만료·경력·'최근 N년' 판단에 씀. 없으면 오늘.
     돌려주는 items에는 '일치'가 아닌 것만 있다. 문장을 고칠 때는 n(문단 번호)과 edit_document를 쓴다.
     """
     from . import numbers
 
     path = _safe_path(filename, must_exist=True)
     try:
-        result = numbers.check(path, _source_root(), sheet_rows=sheet_rows, source_map=source_map, only=paragraphs)
+        result = numbers.check(path, _source_root(), sheet_rows=sheet_rows, source_map=source_map, only=paragraphs, as_of=as_of)
     except Exception as exc:  # 문서를 못 읽는 등
         return {"ok": False, "error": f"숫자 대조 실패: {str(exc)[:200]}"}
     if not result["source_folder_set"]:
