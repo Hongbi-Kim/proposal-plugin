@@ -10,7 +10,7 @@
 | notice_id · title · agency | 공고 수집 시트 「공고목록」의 공고번호·공고명·공고기관(수요기관이 다르면 수요기관) |
 | client_type · project_type · scope_tags · audience | `references/tags.md` 분류 키로 **초안** → 사용자 확인 |
 | budget_band | budget_krw로 자동: 5천만 미만 / 5천만~1억 / 1억~3억 / 3억~7억 / 7억 이상 |
-| decision · nogo_reason · nogo_note · decided_by · decided_at | 「공고목록」의 대표 Go/No-go·판단일. No-go면 사유 코드(N1~N7)를 대표에게 받은 그대로 |
+| decision · nogo_reason · nogo_note · decided_by · decided_at | 「공고목록」의 「대표 Go/No-go」·「판단일」 → decided_by=대표. **「대표 Go/No-go」가 비어 있으면** 대표 확인이 필요 없어 서하늘이 정한 공고이므로 「1차 검토(서하늘)」 값을 decision으로, decided_by=서하늘(메모 「대표 확인 불필요(공고 추천 기준)」). 둘 다 비면 빈칸으로 두고 사용자에게 묻습니다. No-go면 사유 코드(N1~N7)를 대표에게 받은 그대로 |
 | fit_score · hard_check_items | 추천 테이블이 있으면 복사, 없으면 빈칸 |
 | budget_krw | 「공고목록」 **사업금액** 열(= 추정가격 + 부가세). 배정예산을 쓰지 않음 |
 | bid_krw · award_krw · rank · bidders | 공고 수집 시트 「낙찰결과」의 우리 투찰금액 · 낙찰금액 · 우리 개찰순위 · 참가업체수 |
